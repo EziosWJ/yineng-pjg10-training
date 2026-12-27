@@ -1,0 +1,8 @@
+{
+  "appId": "com.pjg.interactive",
+  "appName": "霍州煤电集团亿能电气股份有限公司 · PJG 三维实训",
+  "webDir": "../dist",
+  "android": {
+    "backgroundColor": "#eef1f4"
+  }
+}

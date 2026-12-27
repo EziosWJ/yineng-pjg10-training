@@ -1,0 +1,22 @@
+{
+  "repository": "EziosWJ/yineng-pjg10-training",
+  "version": "pjg10-assets-v2.0.0",
+  "filename": "pjg10-runtime-v2.0.0.zip",
+  "files": {
+    "model.glb": "cf8aa99085deb68f00ec7ace4e9232837bd555bb7bf4b19ef89452ba07395bee",
+    "model_v2.glb": "0e06698707405030adda16456bbc3dfff10459a0cac29bfbb5321a7d63becb38",
+    "model_v3.glb": "ee9afa25695a02843063bdd3f5d6bebe68e783facd2706e21e89963e9ae81309",
+    "reports/model-v2-baseline.csv": "f325d5e14f90f75740d5721b00f96e3db2cbeec60749226c0e7a0563765d9322",
+    "assets/door-board.webp": "b2d82e2ade4c535ef504eb880885473a6f5e0c761dabf40ee8d48bf055e072cd",
+    "assets/empty_warehouse_01_1k.hdr": "9b3d611cadc32c3a0c7e084ce5611c0650293881c4a041e7fa13748fe0dc6451",
+    "assets/logo.png": "cda55829028b2dadfdd03519454cdcefba75246c4bbdd21c78bf649bfbc87252",
+    "assets/materials.json": "fc2c45baa876214c87ca2364a8d94bd7dbec821ba3d3cb053c073b0cb8a9c189",
+    "assets/motion.json": "0fb4b44494ed153e52cc93d214c85c7c0876b5bbf25f60a1f4fa3bbee81659ee",
+    "assets/outline.webp": "d73b41cb75290e20fcf09ae89ffa1976d62d87d781451ba79dc7145c2493f21b",
+    "assets/panel-document.webp": "16567ee899e1378cfde58ae24ef4fdfe9ff39c53268fba71b1441377b4370034",
+    "assets/plates.json": "458232b1270c1940eb85440e26e5a8be2a4363570200e3f453690d7cf51f3921",
+    "assets/plates.webp": "f6ece6212f3a91c1119f11d3307769f6b12dac7edd33f90628ac31eb0f4408da"
+  },
+  "url": "https://github.com/EziosWJ/yineng-pjg10-training/releases/download/pjg10-assets-v2.0.0/pjg10-runtime-v2.0.0.zip",
+  "sha256": "acd9570363eb8918082680d0a2c8f5e298284bf6396e61e9487d648567235af8"
+}

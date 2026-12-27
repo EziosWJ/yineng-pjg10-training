@@ -1,0 +1,42 @@
+{
+  "name": "pjg-interactive-model",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audit": "python3 tools/cad_audit.py && python3 tools/motion_audit.py && python3 tools/materials.py && npm run assets",
+    "assets": "python3 tools/fetch_assets.py --ensure && node tools/assets.mjs",
+    "build": "npm run assets && tsc --noEmit && vite build",
+    "predev": "npm run assets",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "verify": "node tools/verify.mjs",
+    "compare": "node tools/compare.mjs",
+    "format": "prettier --write index.html src tools/*.mjs tests/*.mjs",
+    "check": "npm run audit && npm run build && npm test && npm run compare",
+    "build:desktop": "./desktop/build-win.sh",
+    "build:android": "./mobile/build-apk.sh",
+    "assets:fetch": "python3 tools/fetch_assets.py"
+  },
+  "dependencies": {
+    "meshoptimizer": "0.24.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "playwright-core": "1.66.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": false,
+    "printWidth": 110,
+    "trailingComma": "all"
+  },
+  "imports": {
+    "#engine/*": "./.engine/src/*"
+  }
+}

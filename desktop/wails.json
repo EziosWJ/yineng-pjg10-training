@@ -1,0 +1,21 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "PJG-10(6)矿用高压真空配电装置",
+  "outputfilename": "PJG-10(6)_矿用高压真空配电装置",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev": "",
+  "frontend:dev:build": "",
+  "frontend:dev:install": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "wailsjsdir": "build/generated",
+  "frontend:dir": "frontend",
+  "build:dir": "build",
+  "info": {
+    "companyName": "霍州煤电集团亿能电气股份有限公司",
+    "productName": "霍州煤电集团亿能电气股份有限公司 · PJG-10(6) 三维仿真实训系统",
+    "productVersion": "2.0.0",
+    "comments": "矿用高压真空配电装置三维仿真实训系统"
+  }
+}

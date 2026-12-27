@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#417369" />
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <title>霍州煤电集团亿能电气股份有限公司 · PJG-10(6) 矿用高压真空配电装置三维实训</title>
+    <link rel="stylesheet" href="/src/ui.css" />
+    <link rel="stylesheet" href="/src/startup.css" />
+    <link rel="stylesheet" href="/src/lesson.css" />
+  </head>
+  <body data-stage="factory">
+    <section id="loading" aria-label="启动三维实训">
+      <div class="splash-content">
+        <div class="signature"><img src="/assets/logo.png" alt="" />亿能电气</div>
+        <div class="splash-model">PJG-10(6)</div>
+        <h2>矿用高压真空配电装置</h2>
+        <p>三维仿真实训系统 <span>2.0</span></p>
+        <div class="bar"><i></i></div>
+        <strong role="status">正在启动三维视图</strong>
+        <button hidden>重新加载</button>
+      </div>
+      <footer>霍州煤电集团亿能电气股份有限公司</footer>
+    </section>
+    <header inert>
+      <div class="signature"><img class="brand" src="/assets/logo.png" alt="" /><span>霍州煤电集团亿能电气股份有限公司</span></div>
+      <h1>矿用高压真空配电装置</h1>
+      <span class="model">PJG-10(6)</span>
+      <button id="help" title="操作指南" aria-label="操作指南" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9 9a3 3 0 1 1 4.8 2.4q-1.8 1-1.8 2.1M12 16.8v.2" /></svg
+        ><span>操作指南</span>
+      </button>
+      <button
+        id="settings-toggle"
+        title="显示设置"
+        aria-label="显示设置"
+        aria-expanded="false"
+        aria-controls="settings"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+          <circle cx="9.5" cy="7" r="2.5" />
+          <circle cx="14.5" cy="17" r="2.5" /></svg
+        ><span>显示设置</span>
+      </button>
+      <section class="scene-controls surface" id="settings" aria-label="显示设置" hidden>
+        <div class="drawer-head">
+          显示设置<button id="settings-close" aria-label="关闭显示设置">×</button>
+        </div>
+        <div class="seg" role="group" aria-label="画质">
+          <span class="seg-label">画质</span>
+          <button id="standard" aria-pressed="false" title="标准画质，适合流畅操作" disabled>标准</button>
+          <button id="balanced" aria-pressed="false" title="均衡画质，停稳后增强接缝阴影" disabled>均衡</button>
+          <button id="ultra" aria-pressed="false" title="极致画质，旋转时保留接缝阴影" disabled>极致</button>
+        </div>
+        <div class="seg" role="group" aria-label="光照">
+          <span class="seg-label">光照</span>
+          <button data-lighting="studio" aria-pressed="false" title="摄影棚柔光与轮廓光，搭配暗棚或灰棚">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3h8l3 3v6l-3 3H8l-3-3V6ZM12 15v6m-4 0 4-4 4 4" /></svg
+            ><span>棚拍</span>
+          </button>
+          <button data-lighting="morning" aria-pressed="false" title="厂区清晨，晨光斜照">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8V2m-3 3 3-3 3 3M3 10l2 2m14 0 2-2M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0" /></svg
+            ><span>清晨</span>
+          </button>
+          <button data-lighting="industrial" aria-pressed="true" title="厂区正午，明亮日光">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" /></svg
+            ><span>正午</span>
+          </button>
+          <button data-lighting="dusk" aria-pressed="false" title="厂区黄昏，暖色夕照">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2v6M9 5l3 3 3-3M3 10l2 2m14 0 2-2M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0" /></svg
+            ><span>黄昏</span>
+          </button>
+          <button data-lighting="night" aria-pressed="false" title="厂区夜晚，车间灯光">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 14A9.5 9.5 0 1 1 10 3a8 8 0 0 0 11 11ZM17 3v6m-3-3h6" /></svg
+            ><span>夜晚</span>
+          </button>
+        </div>
+        <div class="seg" role="group" aria-label="背景">
+          <span class="seg-label">背景</span>
+          <button data-stage="slate" aria-pressed="false" title="中性高级灰棚背景">
+            <i class="swatch swatch-slate" aria-hidden="true"></i><span>灰棚</span>
+          </button>
+          <button data-stage="dark" aria-pressed="false" title="深邃暗棚展示背景">
+            <i class="swatch swatch-dark" aria-hidden="true"></i><span>暗棚</span>
+          </button>
+          <button data-stage="factory" aria-pressed="true" title="亿能厂区实训工位"><i class="swatch swatch-factory" aria-hidden="true"></i><span>厂区</span></button>
+        </div>
+      </section>
+      <button id="reset" title="整机复原" aria-label="整机复原">
+        <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7" /></svg><span>整机复原</span>
+      </button>
+      <button id="full" title="切换全屏" aria-label="切换全屏">
+        <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></svg>
+      </button>
+      <button id="catalog" hidden>章节目录</button>
+      <button id="teach" disabled>操作演示</button>
+    </header>
+    <main inert>
+      <canvas id="viewport" aria-label="配电装置三维模型" tabindex="0"></canvas>
+      <section id="door-guide" hidden aria-label="开启前门">
+        <div aria-live="polite">
+          <small>开启前门 <b id="guide-count"></b></small><strong id="guide-action"></strong>
+        </div>
+        <button id="guide-locate">定位部件</button><button id="guide-close" aria-label="取消引导">×</button>
+        <progress id="guide-progress"></progress>
+      </section>
+      <button id="guide-pin" hidden></button>
+      <div id="guide-toast" role="status" hidden></div>
+      <canvas id="low-flow" aria-hidden="true" hidden></canvas>
+      <div class="tools" hidden>
+        <div class="flow-tools surface">
+          <button id="flow-options" aria-controls="flow-panel" aria-expanded="false" title="电流观察设置">
+            <svg viewBox="0 0 24 24"><path d="M14 2 5 14h6l-1 8 9-12h-6Z" /></svg>电流观察
+          </button>
+          <button id="flow-toggle" aria-pressed="true" aria-label="显示电流路径" title="显示或隐藏电流路径"></button>
+        </div>
+        <aside id="flow-panel" class="surface inspector" aria-label="电流观察" hidden>
+          <div class="inspector-head">
+            电流观察<button id="flow-close" aria-label="收起电流观察">×</button>
+          </div>
+          <div class="flow-body">
+            <div class="flow-columns"><span>回路</span><span>设备状态</span><span>显示</span></div>
+            <label class="circuit high">高压回路<span id="high-state"></span>
+              <input type="checkbox" id="flow-high" aria-label="显示高压路径" checked />
+            </label>
+            <label class="circuit low">低压回路<span id="low-state"></span>
+              <input type="checkbox" id="flow-low" aria-label="显示低压路径" checked />
+            </label>
+            <label class="flow-auto">上电自动透视<input type="checkbox" id="flow-auto" checked /></label>
+            <div id="flow-feedback" role="status"></div>
+            <div class="flow-playback">
+              <button id="flow-pause" class="mini">暂停流动</button>
+              <button id="flow-replay" class="mini">重新演示</button>
+            </div>
+            <details id="meter-preview">
+              <summary>门内电度表 <small>示意读数</small></summary>
+              <span>低压未上电，暂无读数</span>
+            </details>
+            <small>箭头表示回路路径。低压按线束走向示意，未逐芯核实。</small>
+          </div>
+        </aside>
+        <div class="state"><i></i><span id="status">前门已关闭 · 接地合闸 · 隔离位</span></div>
+        <aside id="telemetry" class="surface" aria-label="设备状态">
+          <div class="readings">
+            <button data-mechanism="external">门锁<span id="external-reading"></span></button>
+            <button data-mechanism="earthing">接地<span id="earthing-reading"></span></button>
+            <button data-mechanism="carriage">小车<span id="carriage-reading"></span></button>
+            <button data-mechanism="breaker">断路器<span id="breaker-reading"></span></button>
+          </div>
+        </aside>
+        <div id="quick" class="surface" role="group" aria-label="常用操作"></div>
+        <div class="rail surface" role="group" aria-label="显示与机构快捷入口">
+          <button data-mode="solid" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path fill="currentColor" fill-opacity=".15" d="m12 2 9 5v10l-9 5-9-5V7Z" />
+              <path d="m3 7 9 5 9-5M12 12v10" /></svg
+            >实体
+          </button>
+          <button data-mode="ghost">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10" />
+              <path stroke-dasharray="2 3" d="M12 2v10M3 17l9-5 9 5" /></svg
+            >透视
+          </button>
+          <button data-mode="hidden">
+            <svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5M2 16l10 5 10-5" /></svg
+            >去壳
+          </button>
+          <button id="clip-toggle" aria-pressed="false" title="局部剖切（不解除机械约束）">
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2" />
+              <path d="M12 2v20M12 4h8v16h-8" /></svg
+            >剖切
+          </button>
+          <hr />
+          <button id="door" title="开关前门，锁闭时进入分步引导">
+            <svg viewBox="0 0 24 24"><path d="M4 21V4h14v17M2 21h20M4 4l10-2v20L4 20m7-8v1" /></svg
+            ><span>开门</span>
+          </button>
+          <button id="panel" title="前门三按钮特写（电合 / 电分 / 复位）">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" />
+              <circle cx="12" cy="12" r="4" /></svg
+            >按钮
+          </button>
+          <button id="crank" title="下部摇把近景，沿圆周拖动">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="7" r="3" />
+              <path d="M12 10v9h6M5 12a8 8 0 0 1 14-7m0-4v5h-5" /></svg
+            >摇把
+          </button>
+          <button id="mech-toggle" aria-controls="mech-panel" aria-expanded="false" title="打开机构面板，查看联锁状态与检修工具">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"
+              /></svg
+            >机构
+          </button>
+        </div>
+
+        <div id="clip-bar" class="surface drawer clip-bar" hidden aria-label="局部剖切控制">
+          <div class="drawer-head">
+            <span>局部剖切</span>
+            <button id="clip-invert" class="mini" aria-pressed="false" title="反转剖切保留方向">反切</button>
+          </div>
+          <div class="clip-axes" role="group" aria-label="剖切方向">
+            <button data-clip="off" aria-pressed="true">关闭</button>
+            <button data-clip="x" aria-pressed="false">X 纵剖</button>
+            <button data-clip="y" aria-pressed="false">Y 横剖</button>
+            <button data-clip="z" aria-pressed="false">Z 纵剖</button>
+          </div>
+          <label class="slider-row">
+            <span>位置</span>
+            <input id="clip-pos" type="range" min="0" max="100" value="50" disabled />
+            <output id="clip-val">50%</output>
+          </label>
+        </div>
+
+        <aside id="mech-panel" class="surface drawer mech-panel inspector" hidden aria-label="机构操动与联锁">
+          <div class="inspector-head">
+            机构操作<button id="mech-close" aria-label="收起机构面板">×</button>
+          </div>
+          <details name="mechanisms" id="external">
+            <summary>柜门与闭锁<span id="external-state"></span></summary>
+            <div class="mech-section">
+              <div class="mech-title">门联锁<button class="mini" data-focus="side">定位部件</button></div>
+              <div class="mech-note" id="external-reason"></div>
+              <div class="mech-row">
+                <span>下部闭锁杆 <small id="lowerRod-value"></small></span
+                ><button class="mini" id="lowerRod">操作</button>
+              </div>
+              <div class="mech-row">
+                <span>顶部旋钮 <small id="topKnob-value"></small></span
+                ><button class="mini" id="topKnob">操作</button>
+              </div>
+              <div class="mech-row">
+                <span>顶部闭锁杆 <small id="topRod-value"></small></span
+                ><button class="mini" id="topRod">操作</button>
+              </div>
+              <div class="mech-row">
+                <span>左手把 <small id="latch-left-value"></small></span
+                ><button class="mini" id="latch-left">操作</button>
+              </div>
+              <div class="mech-row">
+                <span>右手把 <small id="latch-right-value"></small></span
+                ><button class="mini" id="latch-right">操作</button>
+              </div>
+              <div class="mech-row">
+                <span>门联锁 <small id="side-interlock-value"></small></span
+                ><button class="mini" id="side-interlock">操作</button>
+              </div>
+              <button class="mini" id="panel-door">开门</button>
+            </div>
+          </details>
+          <details name="mechanisms" id="earthing">
+            <summary>接地开关<span id="earthing-state"></span></summary>
+            <div class="mech-section">
+              <div class="mech-title">接地刀闸<button class="mini" data-focus="ground">定位部件</button></div>
+              <div id="groundTool"></div>
+              <button class="mini" id="ground-btn">接地分闸</button>
+              <label class="slider-row">
+                <span>刀闸角度</span>
+                <input id="ground-slider" type="range" min="0" max="100" value="0" disabled />
+                <output id="ground-val"></output>
+              </label>
+              <div class="mech-note" id="earthing-reason"></div>
+            </div>
+          </details>
+          <details name="mechanisms" id="carriage">
+            <summary>小车操作<span id="carriage-state"></span></summary>
+            <div class="mech-section">
+              <div class="mech-title">小车与升降隔板<button class="mini" data-focus="core">定位部件</button></div>
+              <button class="mini" id="panel-crank">进入摇把近景</button
+              ><button class="mini" id="core-btn">移至工作位</button>
+              <label class="slider-row">
+                <span>柜内行程</span>
+                <input id="core-slider" type="range" min="0" max="100" value="0" />
+                <output id="core-val"></output>
+              </label>
+              <div class="mech-note" id="carriage-reason"></div>
+            </div>
+          </details>
+          <details name="mechanisms" id="breaker">
+            <summary>断路器<span id="breaker-state"></span></summary>
+            <div class="mech-section">
+              <div class="mech-title">断路器操作轴<button class="mini" data-focus="side">定位部件</button></div>
+              <div class="mech-note" id="breaker-reason"></div>
+              <div id="breakerTool"></div>
+              <div id="requirements"></div>
+              <button class="mini" id="side-breaker">手动合闸</button
+              ><button class="mini" id="side-trip">拨动停止杆分闸</button>
+            </div>
+          </details>
+          <details name="mechanisms" id="service">
+            <summary>检修与抽出<span id="service-state"></span></summary>
+            <div class="mech-section">
+              <div class="mech-title">检修外轨<button class="mini" data-focus="service">定位部件</button></div>
+              <div class="mech-note" id="service-reason"></div>
+              <div class="mech-title" id="support-count"></div>
+              <div id="support"></div>
+              <div class="mech-title">小车固定螺栓</div>
+              <div id="connections"></div>
+              <details>
+                <summary>查看其他连接件</summary>
+                <div id="optional-connections"></div>
+              </details>
+              <button class="mini" id="move-cart">抽出小车</button>
+            </div>
+          </details>
+        </aside>
+
+        <button id="back" class="surface" hidden>
+          <svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg>返回视角
+        </button>
+        <aside id="drive" hidden aria-label="摇把与柜内小车">
+          <div class="drive-head">
+            <strong>柜内侧视</strong><span>传动比例示意</span>
+            <button id="inset-toggle" aria-expanded="true" aria-controls="inset">收起</button>
+          </div>
+          <div id="inset" aria-label="固定轨上的小车与升降隔板"></div>
+          <div class="drive-info">
+            <div id="travel"></div>
+            <div class="scale">
+              隔离位<meter id="travel-meter" aria-label="柜内行程" min="0" max="1"></meter>工作位
+            </div>
+            <input id="empty-drive" type="range" min="0" max="100" aria-label="空柜推进行程" hidden />
+            <div class="drive-note">
+              <span role="status" id="drive-note"></span>
+              <button id="drive-ground" hidden>接地分闸</button>
+            </div>
+          </div>
+        </aside>
+        <div id="axis" aria-hidden="true"><svg viewBox="-40 -40 80 80"></svg></div>
+        <select id="free-stage" aria-label="载入设备快照" hidden disabled>
+          <option value="" disabled selected>设备快照</option>
+        </select>
+        <details id="snapshots" class="surface" hidden>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h4l2-3h6l2 3h4v14H3Z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            设备快照
+          </summary>
+          <div id="snapshot-list"></div>
+        </details>
+        <div id="hint" role="status" hidden></div>
+        <div id="cart-refit" hidden>
+          <span id="cart-refit-status" role="status"></span>
+          <button class="mini" id="refit-left">拧紧左螺栓</button>
+          <button class="mini" id="refit-right">拧紧右螺栓</button>
+        </div>
+        <nav class="surface" aria-label="标准视角">
+          <button data-view="home" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10" /></svg>整机
+          </button>
+          <button data-view="front">正面</button><button data-view="left">左侧</button
+          ><button data-view="right">右侧</button><button data-view="rear">背面</button
+          ><button data-view="top">顶部</button><button data-view="inside">内部</button>
+        </nav>
+        <div class="instructions">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="2" width="14" height="20" rx="7" />
+            <path d="M12 6v4" /></svg
+          ><span class="mouse-tip">拖动旋转　滚轮缩放　双击聚焦</span
+          ><span class="touch-tip">单指旋转　双指缩放　双击聚焦</span>
+        </div>
+        <div id="caption">仅供教学，不作为现场操作依据</div>
+      </div>
+      <div id="lesson-shade" hidden></div>
+      <section id="chapters" hidden aria-label="章节目录">
+        <div class="lesson-heading">
+          <h2>章节目录</h2>
+          <span id="lesson-total"></span>
+          <button id="lesson-close" hidden aria-label="收起章节目录">×</button>
+        </div>
+        <div id="lesson-modes" role="group" aria-label="演示方式">
+          <button id="auto-lesson" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" /></svg>自动演示
+          </button>
+          <button id="practice-lesson" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5l6 15 2-7 7-2L5 5ZM14 3l-1 2m7-1-3 3m2 9 2 2" /></svg
+            >互动跟练
+          </button>
+        </div>
+        <small id="lesson-intro"></small>
+        <div id="lessons"></div>
+        <small class="lesson-footnote">仅供教学，不作为现场操作依据</small>
+      </section>
+      <button id="lesson-return" class="surface" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" />
+          <circle cx="12" cy="12" r="4" /></svg
+        >回到教学视角
+      </button>
+      <section id="playback" hidden aria-label="演示控制">
+        <progress id="timeline" max="1" value="0" aria-label="本章进度"></progress>
+        <div id="script">
+          <div class="lesson-position">
+            <label title="跳到指定步骤">
+              <span id="step-count"></span>
+              <select id="step-select" aria-label="跳到指定步骤"></select>
+            </label>
+            <span id="lesson-current"></span>
+            <span id="secondary" role="status" hidden></span>
+            <button id="lesson-switch" aria-pressed="false">互动跟练</button>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <strong id="step"></strong>
+            <span id="caption-text"></span>
+          </div>
+          <div id="answers" hidden role="group" aria-labelledby="step">
+            <button></button><button></button><button></button>
+          </div>
+          <small id="note"></small>
+        </div>
+        <div id="transport">
+          <button id="prev" aria-label="上一步" title="上一步">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg><span>上一步</span>
+          </button>
+          <button id="play">暂停</button>
+          <button id="continue-lesson" hidden>下一章</button>
+          <button id="next" aria-label="下一步" title="下一步">
+            <span>下一步</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <button id="repeat">单步重播</button>
+          <button id="restart">整章重播</button>
+          <select id="speed" aria-label="播放速度">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+          </select>
+        </div>
+      </section>
+    </main>
+    <dialog id="handbook" aria-labelledby="handbook-title">
+      <div class="drawer-head">
+        <h2 id="handbook-title">操作指南</h2>
+        <form method="dialog"><button aria-label="关闭指南" autofocus>×</button></form>
+      </div>
+      <dl>
+        <dt>查看结构</dt>
+        <dd>
+          拖动旋转，滚轮或双指缩放，右键或双指拖动平移。双击普通部件聚焦。用底部视角切换方向，选「去壳」查看柜内和门背设备。
+        </dd>
+        <dt>电流观察</dt>
+        <dd>
+          点「电流观察」选择回路。旁边的开关统一显示或隐藏路径，不改变设备状态。可载入「断路器已合闸」或「低压已上电」快照观察流动。
+        </dd>
+        <dt>动手操作</dt>
+        <dd>
+          点「开门」跟随定位标记解锁。长按操作轴可装入手柄，点「机构」或右侧状态行也能操作。遇到联锁提示时，请先完成提示中的动作。
+        </dd>
+        <dt>快速切换</dt>
+        <dd>
+          「设备快照」直接载入指定状态，替换当前操作进度。「整机复原」回到初始状态。按 Esc
+          可收起面板、取消引导或返回。
+        </dd>
+        <dt>观看与跟练</dt>
+        <dd>
+          进入「操作演示」，选自动演示或互动跟练。暂停后可以转动模型观察细节，继续时镜头会回到当前步骤。
+        </dd>
+      </dl>
+      <p>本系统仅供教学，机构行程、回路及动作顺序含示意，不作为现场操作依据。</p>
+      <div class="guide-footer">
+        <small>霍州煤电集团亿能电气股份有限公司 · PJG-10(6) · 2.0</small>
+        <button id="guide-start" title="复原设备并开始开门引导">复原并练习开门</button>
+        <button id="guide-lessons">操作演示</button>
+      </div>
+    </dialog>
+    <script type="module" src="/src/startup.ts"></script>
+  </body>
+</html>

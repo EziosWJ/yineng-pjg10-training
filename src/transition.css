@@ -1,0 +1,68 @@
+#view-transition {
+  position: absolute;
+  z-index: 11;
+  top: var(--transition-top, 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  background: #102e40f5;
+  box-shadow: 0 4px 16px #06273929;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#view-transition::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border: 2px solid #7bf4dc4d;
+  border-top-color: #7bf4dc;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #view-transition::before {
+    animation: view-progress 0.75s linear infinite;
+  }
+  @keyframes view-progress {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+
+@media (max-width: 1180px) {
+  main:has(#view-transition:not([hidden])) .state {
+    visibility: hidden;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 1000px) {
+  main:has(.drawer:not([hidden])) #view-transition {
+    left: min(calc(50% + 120px), calc(100vw - 86px));
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+main:has(#back:not([hidden]), #door-guide:not([hidden]), #guide-toast:not([hidden])) #view-transition {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+body:has(#settings:not([hidden])) #view-transition {
+  z-index: 21;
+  top: 20px;
+  right: calc(max(2.25vw, env(safe-area-inset-right)) + 58px);
+  left: auto;
+  transform: none;
+  padding: 6px 11px;
+  font-size: 13px;
+}
