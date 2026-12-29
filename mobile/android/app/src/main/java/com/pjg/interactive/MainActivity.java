@@ -7,10 +7,15 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
 
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AuthorizationPlugin.class);
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -19,6 +24,17 @@ public class MainActivity extends BridgeActivity {
             getWindow().setAttributes(lp);
         }
         applyImmersiveMode();
+    }
+
+    @CapacitorPlugin(name = "Authorization")
+    public static class AuthorizationPlugin extends Plugin {
+        @PluginMethod
+        public void closeApp(PluginCall call) {
+            getActivity().runOnUiThread(() -> {
+                call.resolve();
+                getActivity().finishAndRemoveTask();
+            });
+        }
     }
 
     @Override

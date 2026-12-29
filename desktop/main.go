@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	appTitle      = "霍州煤电集团亿能电气股份有限公司 · PJG-10(6) 矿用高压真空配电装置三维实训 2.0"
+	appTitle      = "霍州煤电集团亿能电气股份有限公司 · PJG-10(6) 矿用高压真空配电装置三维实训 1.0"
 	defaultWidth  = 1440
 	defaultHeight = 860
 	minWidth      = 960

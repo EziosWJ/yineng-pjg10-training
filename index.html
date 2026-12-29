@@ -16,7 +16,7 @@
         <div class="signature"><img src="/assets/logo.png" alt="" />亿能电气</div>
         <div class="splash-model">PJG-10(6)</div>
         <h2>矿用高压真空配电装置</h2>
-        <p>三维仿真实训系统 <span>2.0</span></p>
+        <p>三维仿真实训系统 <span>1.0</span></p>
         <div class="bar"><i></i></div>
         <strong role="status">正在启动三维视图</strong>
         <button hidden>重新加载</button>
@@ -488,10 +488,15 @@
       </dl>
       <p>本系统仅供教学，机构行程、回路及动作顺序含示意，不作为现场操作依据。</p>
       <div class="guide-footer">
-        <small>霍州煤电集团亿能电气股份有限公司 · PJG-10(6) · 2.0</small>
+        <small>霍州煤电集团亿能电气股份有限公司 · PJG-10(6) · 1.0</small>
         <button id="guide-start" title="复原设备并开始开门引导">复原并练习开门</button>
         <button id="guide-lessons">操作演示</button>
       </div>
+    </dialog>
+    <dialog id="authorization-expired" role="alertdialog" aria-labelledby="authorization-expired-title"
+      aria-describedby="authorization-expired-message">
+      <h2 id="authorization-expired-title">授权到期</h2>
+      <p id="authorization-expired-message">授权已于 2027 年 6 月 30 日到期，系统将在 15 秒后关闭。</p>
     </dialog>
     <script type="module" src="/src/startup.ts"></script>
   </body>

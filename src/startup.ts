@@ -15,6 +15,7 @@ const slow = setTimeout(() => {
 }, 25000)
 
 function fail(reason: string) {
+  if (failed) return
   failed = true
   clearTimeout(slow)
   header.inert = main.inert = true
@@ -58,7 +59,36 @@ async function boot() {
   performance.mark('viewer-interactive')
 }
 
-boot().catch((error) => {
+const authorizationDeadline = new Date(2027, 6, 1)
+const expiryDialog = document.querySelector<HTMLDialogElement>('#authorization-expired')!
+const nativeHost = window as Window & {
+  runtime?: { Quit?: () => void }
+  Capacitor?: { Plugins?: { Authorization?: { closeApp: () => Promise<void> } } }
+}
+
+function checkAuthorization() {
+  if (new Date() < authorizationDeadline) return true
+
+  failed = true
+  clearTimeout(slow)
+  clearInterval(authorizationCheck)
+  header.inert = main.inert = true
+  expiryDialog.addEventListener('cancel', (event) => event.preventDefault())
+  expiryDialog.showModal()
+
+  setTimeout(() => {
+    expiryDialog.querySelector('p')!.textContent = '授权已到期，系统已停止使用。'
+    if (nativeHost.runtime?.Quit) nativeHost.runtime.Quit()
+    else if (nativeHost.Capacitor?.Plugins?.Authorization) {
+      void nativeHost.Capacitor.Plugins.Authorization.closeApp().catch(console.error)
+    } else window.close()
+  }, 15000)
+
+  return false
+}
+
+const authorizationCheck = setInterval(checkAuthorization, 1000)
+if (checkAuthorization()) boot().catch((error) => {
   console.error(error)
   if (failed) return
   if (/webgl/i.test(String(error))) fail('无法启动三维视图，请启用硬件加速并使用支持 WebGL 2 的浏览器。')
