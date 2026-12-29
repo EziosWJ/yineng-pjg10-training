@@ -205,12 +205,12 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
   const lockFork = makePivot(sideInterlock, forkPin.toArray())
   const lockRear = makePivot(crossbar, rearPin.toArray())
   const lockSleeve = makePivot(group, forkPin.clone().lerp(rearPin, 0.5).toArray())
+  const lockTieRest = rearPin.clone().sub(forkPin)
   const lockShaft = new Mesh(
     new BoxGeometry(0.022, 0.022, lockTieRest.length()),
     new MeshPhysicalMaterial({ color: 0x4b5058, metalness: 0.82, roughness: 0.3 }),
   )
   lockSleeve.pivot.add(lockShaft)
-  const lockTieRest = rearPin.clone().sub(forkPin)
   const tieAngle = Math.atan2(-lockTieRest.y, lockTieRest.z)
   lockSleeve.holder.rotation.x = -tieAngle
   const pinOffset = forkPin.clone().sub(interlockPivot.position)
