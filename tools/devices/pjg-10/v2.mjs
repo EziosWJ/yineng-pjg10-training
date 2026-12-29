@@ -144,6 +144,12 @@ assign(
   'core.shutter',
 )
 assign([1682, 1683, 1684, 1685, 1688], 'core.shutter', '台阶销、左右挡圈与隔板沿导向升降', 'core.shutter')
+assign([2946, 3321], 'side.breaker', '合闸拨叉及紧定螺钉随柜侧操作轴转动', 'fixed', 'side.breaker')
+assign(
+  [811, 812, 813, 1425, 1433, 1434, 1435],
+  'core.closeArm',
+  '小车合闸拐臂、销轴、滚套及紧固件随车，滚套受拨叉槽约束',
+)
 export function resolve(i, ref, part, joint, tag) {
   const rule = rules.get(i)
   let reason = '沿用复核后的旧版对应与标定'

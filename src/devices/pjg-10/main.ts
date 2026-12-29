@@ -239,13 +239,17 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
     hint.hidden = !s
   }
 
+  function isCartJoint(joint: Piece['item']['joint']) {
+    return joint === 'core' || joint === 'core.closeArm'
+  }
+
   function actionLabel(item: Piece['item']) {
     const { part } = item
     const key = serviceKey(item)
     if (key === 'groundTool') return '点击切换接地开关的分合状态 · 长按取下手柄'
     if (key === 'breakerTool') return '点击合闸，长柄自动回弹 · 长按取下长柄'
     if (key) return '点击' + operationLabel(key, motion)
-    if (item.joint === 'core' && motion.door === 1) {
+    if (isCartJoint(item.joint) && motion.door === 1) {
       if (motion.service.legs !== 1) return '请先放平检修架并放下支腿'
       return motion.service.outside ? '点击推回小车 · 可沿轨拖动' : '点击抽出小车 · 可沿轨拖动'
     }
@@ -731,7 +735,7 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
       gesture = { x: e.clientX, y: e.clientY, id: e.pointerId, piece, drag: false }
       clear()
       const part = piece?.item.part
-      if (piece?.item.joint === 'core' && motion.door === 1 && !serviceKey(piece.item)) {
+      if (piece && isCartJoint(piece.item.joint) && motion.door === 1 && !serviceKey(piece.item)) {
         const travel = v(0, 0, 1)
           .transformDirection(assembly.group.matrixWorld)
           .multiplyScalar(assembly.rig.coreExternalRangeMm[1] / 1000)
@@ -853,7 +857,7 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
             ? 'breaker'
             : key
               ? 'service'
-              : part.startsWith('core') || part === 'crank' || joint === 'core'
+              : part.startsWith('core') || part === 'crank' || isCartJoint(joint)
                 ? 'carriage'
                 : /^(door[.]|latch[.]|side[.]|lock$|topKnob$)/.test(part)
                   ? 'external'
@@ -875,7 +879,7 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
     else if (key === 'breakerTool') tryAction(dispatch('close'))
     else if (part === 'side.handle') tryAction(dispatch('stop'))
     else if (key) operateService(key)
-    else if (piece.item.joint === 'core' && motion.door === 1) tryAction(dispatch('cart'))
+    else if (isCartJoint(piece.item.joint) && motion.door === 1) tryAction(dispatch('cart'))
     else if (part === 'door.plate') operateDoor(doorGoal(motion, 'door'))
     else if (part === 'latch.left') operateDoor(doorGoal(motion, 'latchLeft'))
     else if (part === 'latch.right') operateDoor(doorGoal(motion, 'latchRight'))
