@@ -65,6 +65,7 @@ type Joint =
   | 'ground.rod'
   | 'ground'
   | 'core'
+  | 'core.closeArm'
   | 'core.shutter'
 
 type Layer = 'shell' | 'inside' | 'frame'
@@ -190,6 +191,7 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
   const coreGroup = new Group(),
     shutterGroup = new Group()
   group.add(coreGroup, shutterGroup)
+  const closeArm = makePivot(coreGroup, [0, 0.738654, 0.483998])
 
   const track = makePivot(group, rig.trackPivot)
   const support = makePivot(track.holder, rig.legPivot)
@@ -254,6 +256,7 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
     'ground.rod': groundRod,
     ground: groundBlade,
     core: coreGroup,
+    'core.closeArm': closeArm.holder,
     'core.shutter': shutterGroup,
   }
 
@@ -563,6 +566,8 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
     // V2 rod tip starts at z = 634 mm, the door seam is at 626 mm.
     rodPivot.position.z = s.interlock * rig.interlockRodTravelZ - lowerRod * 0.008
     breakerPivot.rotation.x = s.closeStroke * rig.breakerRadians
+    const fork = breakerPivot.rotation.x
+    closeArm.pivot.rotation.x = fork - Math.asin((24 * Math.sin(fork)) / 68)
     tripPivot.rotation.x = s.trip * rig.tripRadians
 
     const groundTheta = s.ground * rig.groundOpenRadians
