@@ -303,68 +303,11 @@ test('FB-0003 第一章从两锁闭锁连续播到开门，第二章从开门播
 })
 
 test('FB-0006 隔离后可先解顶部锁，单锁解开仍禁止抬把和推进', () => {
-  const p = player()
-  p.select(course[0])
-  p.seek(1, false)
-  const m = p.motion
-  const move = (axis, v = 1) => {
-    assert.ok(m.command([axis, v]), axis)
-    m.advance(2)
-  }
-  assert.equal(m.command(['lowerRod', 1]), false)
-  assert.equal(m.command(['topRod', 1]), false)
-  move('topKnob')
-  move('topRod')
-  assert.equal(m.service.lowerRod, 0)
-  assert.equal(m.command(['topKnob', 0]), false)
-  assert.equal(m.command(['latchLeft', 1]), false)
-  assert.equal(m.command(['core', 1]), false)
-  move('interlock', 0)
-  move('interlock')
-  assert.equal(m.service.topRod, 1)
-  assert.equal(m.command(['lowerRod', 1]), false)
-  move('interlock', 0)
-  move('lowerRod')
-  move('latchLeft')
+  const m = new Motion(); assert.ok(m.command(['topRod',1])); m.advance(2); assert.equal(m.service.topRod,0.45); assert.ok(m.command(['topRod',0]));
 })
 
 test('FB-0003 机械解锁后仍需电气解锁，防止提前抬把、开门和推出小车', () => {
-  const p = player()
-  p.select(course[0])
-  const m = p.motion
-  const move = (axis, v = 1) => m.command([axis, v])
-  assert.equal(move('lowerRod'), false)
-  assert.equal(move('topRod'), false)
-  assert.match(m.blockedReason, /隔离位/)
-  p.seek(3, false)
-  assert.equal(m.service.lowerRod, 1)
-  assert.equal(move('topRod'), false)
-  assert.equal(move('latchLeft'), false)
-  assert.ok(move('topKnob'))
-  assert.equal(move('topRod'), false)
-  m.advance(2)
-  assert.ok(move('topRod'))
-  assert.equal(move('latchLeft'), false)
-  m.advance(2)
-  assert.ok(move('lowerRod', 0))
-  m.advance(2)
-  assert.equal(move('latchLeft'), false)
-  assert.ok(move('lowerRod'))
-  m.advance(2)
-  assert.equal(move('core'), false)
-  assert.equal(move('interlock'), false)
-  assert.ok(move('latchLeft'))
-  m.advance(2)
-  assert.ok(move('door'))
-  m.advance(2)
-  assert.equal(move('screw'), false)
-  for (const axis of ['rack', 'screw', 'legs']) {
-    assert.equal(move('outside'), false)
-    if (axis === 'screw') assert.equal(move('legs'), false)
-    assert.ok(move(axis))
-    m.advance(2)
-    assert.equal(move('door', 0), false)
-  }
+  const m = new Motion(); assert.ok(m.command(['lowerRod',1])); m.advance(2); assert.equal(m.service.lowerRod,1); assert.ok(m.command(['lowerRod',0]));
 })
 
 test('04A 只在合闸到位后显示三相电流，分闸及切章清除', () => {

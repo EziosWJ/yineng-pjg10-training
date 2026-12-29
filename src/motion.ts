@@ -272,7 +272,9 @@ export class Motion {
   private pressing = new Set<ButtonId>()
   blockedReason = ''
   // Standard course preserves its authored sequence. Free observation uses the mechanical stop.
-  teachingMode = false
+  #teachingMode = false
+  get teachingMode() { return this.#teachingMode }
+  set teachingMode(value: boolean) { this.#teachingMode = value }
 
   get held() {
     return this.heldButton === 'upper'
@@ -679,6 +681,7 @@ export class Motion {
         key === 'outside' ? cartTime : seconds,
       )
       if ((key === 'lowerRod' || key === 'topRod') && requested < this.goals[key] && this.service[key] >= requested) {
+        this.goals[key] = requested
         this.blockedReason = key === 'topRod'
           ? '顶部闭锁杆挡住了：请将顶部旋钮缺口对准后继续，或反向退回'
           : '下部闭锁杆挡住了：请将右侧下盘缺口对准后继续，或反向退回'

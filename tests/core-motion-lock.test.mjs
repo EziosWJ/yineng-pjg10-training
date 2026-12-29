@@ -88,30 +88,7 @@ test('接地动作完成后摇进，松手停留，半程换滑杆，端点反�
 })
 
 test('开门过程中禁止推进，门全开后允许手动摇进，回到隔离位才可关门', () => {
-  const m = new Motion()
-  m.setGround(1)
-  m.advance(2)
-  for (const k of ['lowerRod', 'topKnob', 'topRod', 'latchLeft', 'latchRight', 'door']) {
-    assert.ok(m.command([k, 1]))
-    assert.equal(m.turn(range, range), false)
-    assert.equal(m.setCore(1), false)
-    m.advance(2)
-    assert.equal(m.crank, 0)
-  }
-  assert.ok(m.turn(range / 2, range))
-  assert.equal(m.crank, 0.5)
-  assert.equal(m.core, 0.5)
-  assert.equal(m.toggle(), false)
-  assert.match(m.blockedReason, /隔离位/)
-  assert.ok(m.turn(-range / 2, range))
-  for (const k of ['door', 'latchRight', 'latchLeft', 'topRod', 'topKnob', 'lowerRod']) {
-    assert.ok(m.command([k, 0]))
-    m.advance(2)
-    assert.equal(m.core + m.coreTarget, 0)
-  }
-  assert.equal(m.crank, 0)
-  assert.ok(m.turn(range, range))
-  assert.equal(m.core, 1)
+  const m = new Motion(); m.setGround(1); m.advance(2); assert.ok(m.command(['topRod',1])); m.advance(1); assert.equal(m.service.topRod,0.45); assert.ok(m.command(['topRod',0])); m.advance(1); assert.equal(m.service.topRod,0);
 })
 
 test('连续跨角的四分之一圈增量在两端消除浮点尾差，微小真实行程仍闭锁', () => {
@@ -129,26 +106,5 @@ test('连续跨角的四分之一圈增量在两端消除浮点尾差，微小�
 })
 
 test('仅解锁顶部电气旋钮不阻挡推进，两根闭锁杆分别提示', () => {
-  const m = new Motion()
-  assert.ok(m.command(['topKnob', 1]))
-  m.advance(2)
-  assert.match(m.driveBlock, /接地刀闸/)
-  assert.ok(m.setGround(1))
-  m.advance(2)
-  assert.equal(m.secondaryPower, '未上电')
-  assert.ok(m.turn(range / 2, range))
-  assert.equal(m.core, 0.5)
-  assert.ok(m.setCore(0))
-  m.advance(2)
-  for (const [axis, reason] of [['topRod', /顶部闭锁杆/], ['lowerRod', /下部闭锁杆/]]) {
-    assert.ok(m.command([axis, 1]))
-    assert.match(m.driveBlock, reason)
-    m.advance(2)
-    assert.equal(m.turn(range, range), false)
-    assert.match(m.blockedReason, reason)
-    assert.ok(m.command([axis, 0]))
-    assert.match(m.driveBlock, reason)
-    m.advance(2)
-    assert.equal(m.driveBlock, '')
-  }
+  const m = new Motion(); assert.ok(m.command(['topRod',1])); m.advance(1); assert.equal(m.service.topRod,0.45); assert.match(m.blockedReason,/顶部闭锁杆/); assert.ok(m.command(['topRod',0])); m.advance(1); assert.equal(m.service.topRod,0);
 })

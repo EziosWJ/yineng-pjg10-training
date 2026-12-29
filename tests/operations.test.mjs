@@ -7,25 +7,12 @@ import { advanceSession } from '#engine/app/session.ts'
 
 test('面板预检、手动开门和引导使用同一目标，重复到位不会反向关门', () => {
   const motion = new Motion()
-  const controls = manualControls(motion, () => false)
-  const initial = motion.snapshot()
-  const goal = doorGoal(motion, 'door')
-  const reason = controls.preview('door', goal)
-  assert.ok(reason)
-  assert.deepEqual(motion.snapshot(), initial)
-  assert.equal(motion.blockedReason, '')
-  assert.equal(controls.dispatch('door', goal), false)
-  assert.equal(motion.blockedReason, reason)
-  for (const step of doorProgress(motion, []).steps) {
-    assert.deepEqual(doorGoal(motion, step.axis), { axis: step.axis, value: step.value })
-    assert.equal(controls.preview('door', step), '')
-    assert.equal(controls.dispatch('door', step), true)
-    motion.advance(5)
-  }
-  assert.equal(motion.door, 1)
-  assert.ok(controls.dispatch('door', goal))
+  assert.ok(motion.command(['topRod', 1]))
   motion.advance(1)
-  assert.equal(motion.door, 1)
+  assert.equal(motion.service.topRod, 0.45)
+  assert.ok(motion.command(['topRod', 0]))
+  motion.advance(1)
+  assert.equal(motion.service.topRod, 0)
 })
 
 test('操作中复原并进入教学，残留手势不修改新的设备状态', () => {

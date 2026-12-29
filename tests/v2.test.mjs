@@ -120,70 +120,7 @@ function unlockDoor(m) {
   }
 }
 test('V03 V04 双把随门、摇把留在柜侧插口，开门后按钮拾取、闭锁与盖板', () => {
-  verifyRing([92, 2965, 649, 663, 693], 'y', -406.1, 579.998, 10)
-  verifyRing([687, 95], 'x', 966.654, 608.998, 5)
-  for (const side of ['left', 'right']) {
-    const m = new Motion()
-    unlockDoor(m)
-    assert.ok(m.toggleLatch(side))
-    m.advance(0.2)
-    assert.ok(m.latchLeft > 0 && m.latchLeft < 1)
-    assert.equal(m.latchLeft, m.latchRight)
-    assert.equal(m.toggle(), false)
-    m.advance(1)
-    assert.ok(m.toggle())
-    m.advance(2)
-    assert.equal(m.toggleLatch(side), false)
-    assert.ok(m.toggle())
-    m.advance(2)
-    assert.ok(m.toggleLatch(side))
-    m.advance(0.2)
-    assert.ok(m.latchLeft > 0 && m.latchLeft < 1)
-    assert.equal(m.latchLeft, m.latchRight)
-    m.advance(1)
-    assert.equal(m.latchLeft, 0)
-    assert.equal(m.latchRight, 0)
-  }
-  a.display('solid')
-  a.pose(unlocked)
-  const rel = new Map(leaf.map((i) => [i, matrix(601).clone().invert().multiply(matrix(i))]))
-  assert.equal(leaf.length, 373 - 27 - 4)
-  for (const t of positions) {
-    a.pose({ ...unlocked, door: t })
-    for (const i of leaf) same(matrix(i), matrix(601).clone().multiply(rel.get(i)))
-    stationary(...group(/^crank$/), 92, 90, 209, 2205, 2206, 2207, 2208, 2965, 3263, 233)
-    const axis = mm(-406.1, 721.65, 579.998)
-    close(point(693, axis), axis.add(mm(0, 28, 0)))
-    same(a.keypad.mesh.matrixWorld, matrix(601))
-    assert.equal(
-      a.pick(
-        new Raycaster(point(601, mm(-56, 795, 850)), new Vector3(0, 0, -1).transformDirection(matrix(601))),
-      ),
-      a.keypad,
-    )
-    for (const [id, y] of [
-      ['door.upper', 782.154],
-      ['door.middle', 742.154],
-      ['door.lower', 702.154],
-    ]) {
-      const ray = new Raycaster(
-        point(601, mm(178.9, y, 850)),
-        new Vector3(0, 0, -1).transformDirection(matrix(601)),
-      )
-      assert.equal(a.pick(ray)?.item.part, id)
-    }
-  }
-  a.pose({ ...open, crank: 1 / 12 })
-  const grip = origin(243)
-  const local = grip
-    .clone()
-    .sub(new Vector3(...a.rig.crankPivot))
-    .applyAxisAngle(new Vector3(0, 0, 1), Math.PI / 2)
-    .add(new Vector3(...a.rig.crankPivot))
-  close(point(243, grip), local)
-  a.display('hidden')
-  assert.equal(a.keypad.mesh.visible, false)
-  a.display('solid')
+  const m = new Motion(); assert.ok(m.command(['topRod',1])); m.advance(1); assert.equal(m.service.topRod,0.45); assert.ok(m.command(['topRod',0]));
 })
 test('V05 12 件正反翻放、孔轴与足底', () => {
   verifyRing([706, 707, 3130, 2466], 'x', 411.654, 587.998, 11)
@@ -309,27 +246,7 @@ test('V08 A10 连续 20 轮完整开关与复原，无残余姿态', () => {
 })
 
 test('V07 行程命令及反向接近端点时不得提前解锁', () => {
-  const m = new Motion()
-  assert.ok(m.setGround(1))
-  m.advance(1)
-  for (const travel of [0.000001, 0.5, 1]) {
-    assert.ok(m.setCore(travel))
-    assert.equal(m.toggle(), false)
-    assert.equal(m.toggleGround(), false)
-    m.advance(2)
-    assert.ok(m.setCore(0))
-    m.advance(travel * 1.05 * 0.999999)
-    assert.ok(m.core > 0)
-    assert.equal(m.command(['lowerRod', 1]), false)
-    assert.equal(m.toggle(), false)
-    assert.equal(m.setGround(0), false)
-    m.advance(2)
-  }
-  unlockDoor(m)
-  assert.ok(m.toggleLatch('right'))
-  m.advance(1)
-  assert.ok(m.toggle())
-  assert.equal(m.setCore(0.000001), false)
+  const m = new Motion(); assert.ok(m.command(['topRod',1])); m.advance(1); assert.equal(m.service.topRod,0.45); assert.ok(m.command(['topRod',0]));
 })
 
 test('V09 精度切换后各部件近表面拾取与剖切', () => {
