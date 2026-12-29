@@ -184,17 +184,17 @@ export class Motion {
 
   private allowsAccessory(axis: Accessory, to: number, a = this.service) {
     if (axis === 'lowerRod' || axis === 'topKnob' || axis === 'topRod') {
-      if (this.door || this.target || this.latchLeft || this.latchLeftTarget)
-        return this.block('请先关门并压下两侧手把')
-      if (this.breaker || this.breakerTarget) return this.block('请先将断路器分闸')
-      if (this.core !== this.coreTarget) return this.block('请等待小车停稳')
-      if (axis !== 'topKnob' && this.core) return this.block('请先退出小车至隔离位')
-      if (a[axis] !== this.goals[axis]) return this.block('请等待当前锁件到位')
-      if (axis === 'lowerRod' && (this.interlock || this.interlockTarget))
-        return this.block('请先将右侧缺口转向上方')
-      if (axis === 'topKnob' && !this.rodHome('topRod')) return this.block('请先复位顶部闭锁杆')
+      // Free observation exposes each lock independently. Mechanical engagement is
+      // resolved during the stroke, so a misaligned notch leaves a reversible
+      // partial position instead of rejecting the input up front.
+      const mechanicalStop = (axis === 'topRod' && (a.topKnob < 1 || this.goals.topKnob < 1)) ||
+        (axis === 'lowerRod' && (this.interlock > 0 || this.interlockTarget > 0))
+      if (a[axis] !== this.goals[axis] && to === this.goals[axis] && axis === 'topKnob')
+        return this.block('请等待当前锁件到位')
       if (axis === 'topRod' && (a.topKnob !== 1 || this.goals.topKnob !== 1))
-        return this.block('请先对准顶部旋钮缺口')
+        this.blockedReason = '顶部旋钮缺口未对准，闭锁杆只能转到受阻位置'
+      if (axis === 'lowerRod' && (this.interlock || this.interlockTarget))
+        this.blockedReason = '右侧下盘缺口未对准，下部闭锁杆只能转到受阻位置'
     } else if (axis === 'groundTool' || axis === 'breakerTool') {
       if (!this.toolIdle(axis)) return this.block('请等待手柄和操作轴停稳')
     } else {
@@ -376,7 +376,11 @@ export class Motion {
     )
       return this.block('请先推回小车并收轨')
     if (this.door && (this.core || this.coreTarget)) return this.block('请先将小车退回隔离位，再关闭前门')
-    const next = 1 - this.target
+    const next = this.target < 0.5 ? 1 : 0
+    if (this.target === 0.08) {
+      this.target = 1
+      return this.clearBlock()
+    }
     if (next === 1) {
       if (this.core > 0 || this.coreTarget > 0) {
         return this.block('闭锁生效：真空本体未隔离，请先退回隔离位')
@@ -583,6 +587,13 @@ export class Motion {
     return true
   }
 
+  private rodStroke(axis: 'lowerRod' | 'topRod', value: number) {
+    const obstructed = axis === 'topRod'
+      ? this.service.topKnob < 1 || this.goals.topKnob < 1
+      : this.interlock > 0 || this.interlockTarget > 0
+    return obstructed ? Math.min(value, 0.45) : value
+  }
+
   advance(seconds: number, showPeak = false) {
     const approach = (x: number, to: number, duration: number, dt: number) =>
       x < to ? Math.min(to, x + dt / duration) : Math.max(to, x - dt / duration)
@@ -606,7 +617,17 @@ export class Motion {
       if (next !== current) changed = true
       return next
     }
-    this.door = step(this.door, this.target, 0.95)
+    const doorContact = this.service.topRod > 0 || this.service.lowerRod > 0
+    const doorGoal = this.target === 0 && doorContact ? 0.08 : this.target
+    this.door = step(this.door, doorGoal, 0.95)
+    if (this.target === 0 && doorContact && this.door <= 0.08 && this.door > 0) {
+      this.door = 0.08
+      this.target = 0.08
+      this.blockedReason = this.service.topRod > 0
+        ? '上部闭锁杆挡住门扇，请将杆端退回'
+        : '下部闭锁杆挡住门扇，请将杆端退回'
+    }
+
     this.press = press('upper', this.press)
     this.pressMiddle = press('middle', this.pressMiddle)
     this.pressLower = press('lower', this.pressLower)
@@ -646,12 +667,20 @@ export class Motion {
     for (const key of keys) {
       if (preparing && connections.includes(key)) continue
       if (this.freeReturn && automaticReconnect.some((stage) => stage.includes(key))) continue
+      const requested = key === 'lowerRod' || key === 'topRod'
+        ? this.rodStroke(key, this.goals[key])
+        : this.goals[key]
       this.service[key] = step(
         this.service[key],
-        this.goals[key],
+        requested,
         key === 'outside' ? 1.8 : key === 'rack' ? 1.15 : 0.65,
         key === 'outside' ? cartTime : seconds,
       )
+      if ((key === 'lowerRod' || key === 'topRod') && requested < this.goals[key] && this.service[key] >= requested) {
+        this.blockedReason = key === 'topRod'
+          ? '顶部闭锁杆挡住了：请将顶部旋钮缺口对准后继续，或反向退回'
+          : '下部闭锁杆挡住了：请将右侧下盘缺口对准后继续，或反向退回'
+      }
     }
     if (this.cartReconnecting) {
       let time = returnTime
@@ -669,6 +698,11 @@ export class Motion {
     }
     if (!this.service.boltL && !this.service.boltR) this.freeReturned = false
     if ((!this.door && !this.latchLeft) || (this.openDrive && !this.driveBlock)) this.crank = this.core
+    if (this.target === 0.08) {
+      this.blockedReason = this.service.topRod > 0
+        ? '上部闭锁杆挡住门扇，请将杆端退回'
+        : '下部闭锁杆挡住门扇，请将杆端退回'
+    }
     return changed
   }
 
