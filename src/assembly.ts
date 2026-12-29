@@ -39,6 +39,9 @@ type Joint =
   | 'upperLink'
   | 'lowerLink'
   | 'crossbar'
+  | 'lockFork'
+  | 'lockRear'
+  | 'lockSleeve'
   | 'slide'
   | 'input'
   | 'spindle'
@@ -196,6 +199,34 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
   const slide = new Group(),
     crossbar = new Group()
   group.add(slide, crossbar)
+  // V2 pin centres (2937 on the crank plate, 722 on the crossbar), in metres.
+  const forkPin = new Vector3(0.2639, 0.445145, 0.418295)
+  const rearPin = new Vector3(0.2639, 0.473654, 0.179998)
+  const lockFork = makePivot(sideInterlock, forkPin.toArray())
+  const lockRear = makePivot(crossbar, rearPin.toArray())
+  const lockSleeve = makePivot(group, forkPin.clone().lerp(rearPin, 0.5).toArray())
+  const lockTieRest = rearPin.clone().sub(forkPin)
+  const tieAngle = Math.atan2(-lockTieRest.y, lockTieRest.z)
+  lockSleeve.holder.rotation.x = -tieAngle
+  const pinOffset = forkPin.clone().sub(interlockPivot.position)
+  const xAxis = new Vector3(1, 0, 0)
+
+  function poseLockTie() {
+    const turn = interlockPivot.rotation.x
+    const front = pinOffset.clone().applyAxisAngle(xAxis, turn).add(interlockPivot.position)
+    const rear = rearPin.clone().add(crossbar.position)
+    const tie = rear.clone().sub(front)
+    const angle = Math.atan2(-tie.y, tie.z)
+    lockFork.pivot.rotation.x = angle - tieAngle - turn
+    lockRear.pivot.rotation.x = angle - tieAngle
+    // Share the ~20 mm change in pin spacing between the two threaded ends.
+    lockSleeve.pivot.position.copy(front).lerp(rear, 0.5)
+    lockSleeve.pivot.rotation.x = angle
+    // Empty-cabinet travel moves only the crossbar. Extend the schematic sleeve
+    // past the thread overlap without rotating the stationary lock shaft.
+    lockSleeve.pivot.scale.z = 1 + Math.max(0, tie.length() - lockTieRest.length() - 0.024) / 0.115
+  }
+
   const rocker = makePivot(group, rockerAxis)
   const rest = solveShutter(0)
   const upper = makePivot(rocker.holder, rest.upperOrigin)
@@ -223,6 +254,9 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
     legs: support.holder,
     slide,
     crossbar,
+    lockFork: lockFork.holder,
+    lockRear: lockRear.holder,
+    lockSleeve: lockSleeve.holder,
     rocker: rocker.holder,
     upperLink: upper.holder,
     lowerLink: lower.holder,
@@ -610,6 +644,7 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
     upper.pivot.rotation.x = linkage.upper - linkage.turn
     lower.pivot.rotation.x = linkage.lower - linkage.turn
     crossbar.position.z = slide.position.z
+    poseLockTie()
 
     syncInsideVisibility()
     group.updateMatrixWorld(true)
