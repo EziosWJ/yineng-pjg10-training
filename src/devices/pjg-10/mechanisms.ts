@@ -192,7 +192,6 @@ export function mountMechanisms({
     }
     el('side-interlock-value').textContent =
       motion.interlock === 1 ? '运行闭锁' : motion.interlock ? '动作中' : '隔离解锁'
-    interlockBtn.textContent = motion.interlockTarget ? '切至解锁' : '切至闭锁'
     el('panel-door').textContent = motion.target ? '关闭前门' : '打开前门'
     el('external-reason').textContent = preview('door', doorGoal(motion, 'door'))
     button('panel-door').disabled = motion.moving
@@ -219,7 +218,6 @@ export function mountMechanisms({
   for (const key of doorLocks) el(key).onclick = () => operateDoor(doorGoal(motion, key))
   latchLeftBtn.onclick = () => operateDoor(doorGoal(motion, 'latchLeft'))
   latchRightBtn.onclick = () => operateDoor(doorGoal(motion, 'latchRight'))
-  interlockBtn.onclick = () => operateDoor(doorGoal(motion, 'interlock'))
   breakerBtn.onclick = () => tryAction(dispatch('close'))
   tripBtn.onclick = () => tryAction(dispatch('stop'))
 

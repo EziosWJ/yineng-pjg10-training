@@ -260,7 +260,7 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
     if (part === 'side.rod') return '点击转动下部闭锁杆'
     if (part === 'topKnob') return '点击转动顶部电气锁旋钮'
     if (part === 'lock') return '先转动旁边的旋钮对准缺口，再点击转动顶部闭锁杆'
-    if (part === 'side.interlock' || part === 'side.pin') return '点击切换隔离解锁 / 运行闭锁'
+    if (part === 'side.interlock' || part === 'side.pin') return '闭锁轴随小车摇进、摇出联动'
     if (part === 'side.handle') return '点击分闸，拨杆自动回弹'
     if (part === 'ground' || part === 'ground.blades' || part === 'ground.rod') return '请使用接地手柄操作'
     if (
@@ -882,7 +882,7 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
     else if (part === 'side.rod') operateDoor(doorGoal(motion, 'lowerRod'))
     else if (part === 'topKnob') operateDoor(doorGoal(motion, 'topKnob'))
     else if (part === 'lock') operateDoor(doorGoal(motion, 'topRod'))
-    else if (part === 'side.interlock' || part === 'side.pin') operateDoor(doorGoal(motion, 'interlock'))
+    else if (part === 'side.interlock' || part === 'side.pin') hintText(actionLabel(piece.item))
     else if (part === 'side.breaker') hintText(actionLabel(piece.item))
     else if (part === 'ground.op' || part === 'ground' || part === 'ground.blades' || part === 'ground.rod')
       hintText(actionLabel(piece.item))
