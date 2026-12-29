@@ -271,6 +271,8 @@ export class Motion {
   heldButton: ButtonId | null = null
   private pressing = new Set<ButtonId>()
   blockedReason = ''
+  // Standard course preserves its authored sequence. Free observation uses the mechanical stop.
+  teachingMode = false
 
   get held() {
     return this.heldButton === 'upper'
@@ -617,7 +619,7 @@ export class Motion {
       if (next !== current) changed = true
       return next
     }
-    const doorContact = this.service.topRod > 0 || this.service.lowerRod > 0
+    const doorContact = !this.teachingMode && (this.service.topRod > 0 || this.service.lowerRod > 0)
     const doorGoal = this.target === 0 && doorContact ? 0.08 : this.target
     this.door = step(this.door, doorGoal, 0.95)
     if (this.target === 0 && doorContact && this.door <= 0.08 && this.door > 0) {
@@ -728,6 +730,7 @@ export class Motion {
   }
 
   reset() {
+    const teachingMode = this.teachingMode
     this.service = { ...accessories }
     this.goals = { ...accessories }
     this.freeReturned = this.freeReturn = false
@@ -744,5 +747,6 @@ export class Motion {
     this.ground = this.groundTarget = 0
     this.core = this.coreTarget = 0
     this.blockedReason = ''
+    this.teachingMode = teachingMode
   }
 }

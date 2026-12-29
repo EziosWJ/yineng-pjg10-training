@@ -16,6 +16,7 @@ function settle(m: Motion, ...commands: Command[]) {
 }
 function preset(m: Motion, axes: Axis[]) {
   m.reset()
+  m.teachingMode = true
   for (const axis of axes) settle(m, [axis, 1])
 }
 function checkFinal(m: Motion, c: Chapter) {
@@ -27,7 +28,7 @@ function checkFinal(m: Motion, c: Chapter) {
 
 export const teaching: TeachingDevice<Motion, Chapter> = {
   home: [0, 640, 315, 0.56, 0.25, 1, 3.42],
-  create: () => new Motion(),
+  create: () => { const m = new Motion(); m.teachingMode = true; return m },
   preset: (m, axes = []) => preset(m, axes),
   beforeStep(m, step) {
     if (step.replay) settle(m, [step.replay, 0])
