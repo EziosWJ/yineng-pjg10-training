@@ -431,6 +431,7 @@ test('FB-0054 合闸拨叉随轴抬起、回弹，拐臂套沿叉槽滑动，手
     m.advance(dt); a.pose(m.snapshot()); assert.equal(m.closeStroke, stroke)
     same(matrix(2946), matrix(2909)); same(matrix(3321), matrix(2909)); stationary(3129)
     for (const i of [811, 812, 813, 1433, 1434, 1435]) same(matrix(i), matrix(1425))
+    for (const i of [1039, 1040, 1041, 1042, 1627, 1647]) same(matrix(i), matrix(1425))
   }
   assert.equal(m.breaker, 1); assert.ok(m.manualStop()); m.advance(1); a.pose(m.snapshot())
   assert.equal(m.breaker, 0); stationary(2946, 3321, 3129)
