@@ -526,6 +526,20 @@ test('开门抽出小车后独立摇动滑座和隔板，回位前禁止推回�
   reset()
 })
 
+test('无低压时门后绿灯仅在门全开时亮，屏幕和电表保持熄灭', () => {
+  reset()
+  const lights = app.door.getObjectByName('doorPowerIndicators')
+  assert.equal(lights.geometry.attributes.position.count, 14 * 4)
+  for (const door of [0, 0.99, 1, 0.99, 0]) {
+    app.pose({ door, secondaryPowered: false })
+    assert.equal(lights.material.emissiveIntensity > 0, door === 1)
+    assert.equal(lights.material.opacity > 0, door === 1)
+    for (const name of ['touchPanel', 'energyMeter']) {
+      assert.equal(app.door.getObjectByName(name).material.emissiveIntensity, 0)
+    }
+  }
+})
+
 test('显示窗和门内电度表跟随低压联锁，旋钮离位即熄灭，复位才亮', () => {
   reset()
   const m = new Motion()

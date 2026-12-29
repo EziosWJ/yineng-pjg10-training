@@ -28,7 +28,7 @@ export class Player extends CoursePlayer<Motion, Chapter> {
       : '走线示意'
   }
   get secondaryVisible() {
-    return this.state === 'free' ? this.motion.secondaryPower === '已上电' : this.secondaryStatus === '已上电'
+    return this.motion.secondaryFlowVisible && (this.state === 'free' || this.secondaryStatus === '已上电')
   }
   get currentVisible() {
     const m = this.motion

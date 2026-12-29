@@ -71,6 +71,14 @@ export class Motion {
       ? '已上电'
       : '未上电'
   }
+  get secondaryFlowVisible() {
+    return (
+      this.secondaryPower === '已上电' &&
+      this.service.topKnob === 0 &&
+      this.breaker === 0 &&
+      this.breakerTarget === 0
+    )
+  }
   get stable() {
     return !this.anyMoving && !this.heldButton
   }

@@ -532,7 +532,7 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
           }
 
     open = s.door
-    devices.update(typeof stateOrDoor !== 'number' && !!stateOrDoor.secondaryPowered, s.breaker)
+    devices.update(typeof stateOrDoor !== 'number' && !!stateOrDoor.secondaryPowered, s.breaker, s.door === 1)
     const unlock = Math.max(s.latchLeft, s.latchRight)
     // Sampled cam/seat clearance in mm, keyed to the 68 degree preview.
     const cam = unlock * 68

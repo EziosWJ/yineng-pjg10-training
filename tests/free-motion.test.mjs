@@ -170,9 +170,11 @@ test('F07–08 电合到位才显示主回路，手分不被长按重合，复�
   m.pressButton(null)
   m.pressButton('middle')
   assert.equal(p.currentVisible, false)
-  assert.equal(p.secondaryVisible, true)
+  assert.equal(p.secondaryVisible, false)
+  assert.equal(m.secondaryPower, '已上电')
   m.advance(1)
   assert.equal(m.breaker, 0)
+  assert.equal(p.secondaryVisible, true)
 })
 
 test('自由推拉自动解除剩余连接，支持双向点击和中途换向', () => {

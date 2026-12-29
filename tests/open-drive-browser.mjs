@@ -27,7 +27,7 @@ try {
   await page.click('#core-btn')
   await state('柜门开启，低压回路已通电')
   await page.waitForSelector('#viewport[data-core="1.000"][data-breaker="0.000"]')
-  assert.ok(await page.isVisible('#low-flow'))
+  assert.ok(await page.isHidden('#low-flow'))
   assert.equal(await warning.evaluate((el) => getComputedStyle(el).pointerEvents), 'none')
   await page.click('#mech-close')
   await page.waitForTimeout(2400)

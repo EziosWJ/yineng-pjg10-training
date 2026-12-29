@@ -43,71 +43,108 @@ function touchPanel(closed: boolean, logo?: Texture) {
     bg.addColorStop(1, '#0a213d')
     c.fillStyle = bg
     c.fillRect(0, 0, 1024, 576)
-    function panel(x: number, y: number, w: number, h: number) {
+    function panel(x: number, y: number, w: number, h: number, bevel = 12) {
       c.strokeStyle = cyan
-      c.lineWidth = 3
-      c.beginPath()
-      c.roundRect(x, y, w, h, 14)
-      c.stroke()
+      c.lineWidth = h > 50 ? 3 : 4
+      c.stroke(
+        new Path2D(
+          `M${x + bevel} ${y} h${w - 2 * bevel} l${bevel} ${bevel} v${h - 2 * bevel}
+         l${-bevel} ${bevel} h${2 * bevel - w} l${-bevel} ${-bevel} v${2 * bevel - h} Z`,
+        ),
+      )
     }
-    if (logo?.image) c.drawImage(logo.image, 20, 8, 56, 56)
-    print(c, 90, 36, '矿用高压真空配电装置', 32, cyan)
-    print(c, 880, 36, '实训示意', 26, lime)
-    panel(16, 78, 232, 416)
-    c.lineWidth = 6
+    if (logo?.image) c.drawImage(logo.image, 38, 6, 60, 60)
     c.strokeStyle = '#56bbff'
-    c.stroke(new Path2D('M68 116H196 M132 116V170 M132 230V292 M64 342V292H200V342 M132 292V342'))
-    c.strokeStyle = state
-    c.beginPath()
-    c.moveTo(132, 230)
-    c.lineTo(closed ? 132 : 92, 170)
-    c.stroke()
-    for (const x of [64, 132, 200]) print(c, x - 13, 358, '↓', 42, cyan)
-    print(c, 61, 405, '开关状态', 34)
-    print(c, 88, 458, closed ? '合闸' : '分闸', 42, state)
-    const rows = [
-      [
-        '一次测量参数',
-        'A 相电流   Ia',
-        'C 相电流   Ic',
-        '线电压   Uab',
-        '线电压   Ubc',
-        '线电压   Uca',
-        '功率因数   PF',
-        '视在功率   S',
-        '零序电压   U₀',
-      ],
-      [
-        '二次测量参数',
-        'A 相电流   Ia',
-        'C 相电流   Ic',
-        '相电压   Ua',
-        '相电压   Ub',
-        '相电压   Uc',
-        'A 相触头温度',
-        'B 相触头温度',
-        'C 相触头温度',
-      ],
-    ]
-    const units = [
-      ['A', 'A', 'kV', 'kV', 'kV', '', 'kVA', 'V'],
-      ['A', 'A', 'V', 'V', 'V', '°C', '°C', '°C'],
-    ]
-    rows.forEach(([title, ...labels], i) => {
-      const x = 266 + i * 380
-      panel(x, 78, 362, 416)
-      print(c, x + 22, 112, title, 29, lime)
-      labels.forEach((label, j) => {
-        const y = 164 + 43 * j
-        c.fillStyle = '#2b5276'
-        c.fillRect(x + 18, y - 22, 326, 2)
-        print(c, x + 22, y, label, 24)
-        print(c, x + 221, y, '—  ' + units[i][j], 24, cyan)
+    c.lineWidth = 3
+    c.stroke(new Path2D('M158 2L204 62H810L856 2Z'))
+    c.textAlign = 'center'
+    print(c, 507, 19, '矿用隔爆兼本质安全型高压永磁机构真空配电装置', 24)
+    print(c, 507, 46, 'PJG - 10(6)', 23)
+    print(c, 936, 38, '实训示意', 21, lime)
+    panel(10, 74, 242, 360)
+    c.fillStyle = '#ff564f'
+    c.fillRect(74, 87, 114, 4)
+    c.strokeStyle = '#378bff'
+    c.lineWidth = 4
+    c.stroke(
+      new Path2D(
+        'M131 91V350 M119 118L131 106L143 118 M119 127L131 115L143 127 ' +
+          'M119 180L131 192L143 180 M119 189L131 201L143 189 M65 350V250H197V350',
+      ),
+    )
+    c.fillStyle = state
+    c.fillRect(122, 136, 18, 34)
+    for (const x of [65, 131, 197]) {
+      print(c, x, 215, '○', 23, '#56bbff')
+      print(c, x, 234, '○', 23, '#56bbff')
+      print(c, x, 299, '▼', 26, '#378bff')
+      print(c, x, 324, '○', 23, '#56bbff')
+    }
+    print(c, 96, 379, '开关状态：', 26)
+    print(c, 208, 379, closed ? '合闸' : '分闸', 31, state)
+    c.fillStyle = lime
+    c.fillRect(97, 399, 147, 25)
+    print(c, 170, 412, '系统运行中', 20, '#174782')
+
+    function measurements(x: number, w: number, h: number, title: string, rows: string[][]) {
+      panel(x, 74, w, h)
+      const spacing = (h - 56) / title.length
+      Array.from(title).forEach((letter, i) => {
+        print(c, x + 26, 102 + spacing * (i + 0.5), letter, 25, lime)
       })
+      const step = (h - 64) / (rows.length - 1)
+      rows.forEach(([label, unit], i) => {
+        if (!label) return
+        const y = 109 + step * i
+        c.fillStyle = cyan
+        c.fillRect(x + 60, y + 13, w - 78, 1.5)
+        print(c, x + w / 2 - 24, y, label + ' =', 21, undefined, w - 172)
+        print(c, x + w - 63, y, '— ' + unit, 20, undefined, 83)
+      })
+    }
+    measurements(298, 360, 406, '一次测量参数', [
+      ['A相电流 Ia', 'A'],
+      ['C相电流 Ic', 'A'],
+      [],
+      ['线电压 Uab', 'kV'],
+      ['线电压 Ubc', 'kV'],
+      ['线电压 Uca', 'kV'],
+      [],
+      ['绝缘电阻 R', 'Ω'],
+      ['功率因数 PF', '%'],
+      ['视在功率 S', 'kVA'],
+      [],
+      ['零序电压 U₀', 'V'],
+      ['零序电流 I₀', 'A'],
+    ])
+    measurements(694, 312, 248, '二次测量参数', [
+      ['A相电流 Ia', 'A'],
+      ['C相电流 Ic', 'A'],
+      [],
+      ['相电压 Ua', 'V'],
+      ['相电压 Ub', 'V'],
+      ['相电压 Uc', 'V'],
+    ])
+    panel(694, 362, 312, 118)
+    ;['A', 'B', 'C'].forEach((phase, i) => {
+      print(c, 802, 388 + 33 * i, phase + '相输出触头温度', 20)
+      print(c, 943, 388 + 33 * i, '— °C', 20)
     })
-    ;['保护设置', '机构操作', '电表计量', '开关试验', '触头温度', '时间设置'].forEach((t, i) => {
-      panel(16 + i * 168, 513, 152, 48)
-      print(c, 40 + i * 168, 536, t, 25)
+    print(c, 88, 455, '小车位置：—', 22)
+    print(c, 78, 512, '控制方式：', 22)
+    print(c, 78, 546, '电子挂牌：', 22)
+    panel(138, 498, 56, 28, 5)
+    panel(138, 532, 56, 28, 5)
+    print(c, 166, 512, '就地', 21, '#ffeb45')
+    print(c, 166, 546, 'OFF', 21, '#ff7056')
+    panel(240, 490, 68, 32, 6)
+    panel(240, 532, 68, 32, 6)
+    print(c, 274, 506, '复归(7)', 17)
+    print(c, 274, 548, '照明(9)', 17)
+    c.stroke(new Path2D('M338 566Q354 508 410 508H1006'))
+    ;['保护设置', '电机操作', '电表计量', '开关试验', '触头温度', '时间设置'].forEach((t, i) => {
+      panel(374 + i * 106, 526, 94, 36, 6)
+      print(c, 421 + i * 106, 544, `${t}(${i + 1})`, 17, undefined, 85)
     })
   })
 }
@@ -396,12 +433,13 @@ export function electrical(logo?: Texture) {
     meterCanvas: meter.material.emissiveMap?.image as HTMLCanvasElement | undefined,
     hmi,
     interior: [meter, labels, lights],
-    update(powered: boolean, breaker: number) {
+    update(powered: boolean, breaker: number, doorOpen = false) {
       hmi.material.emissiveMap = breaker === 1 ? closed : open
       hmi.material.emissiveIntensity = powered ? 1.3 : 0
       meter.material.emissiveIntensity = powered ? 1 : 0
-      lights.material.emissiveIntensity = powered ? 1.5 : 0
-      lights.material.opacity = powered ? 1 : 0
+      const indicatorsOn = powered || doorOpen
+      lights.material.emissiveIntensity = indicatorsOn ? 1.5 : 0
+      lights.material.opacity = indicatorsOn ? 1 : 0
     },
   }
 }
