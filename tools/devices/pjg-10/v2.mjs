@@ -133,7 +133,11 @@ export const chain = [
   3298, 3293, 3285, 3277, 3286, 3278, 3287, 3271, 3279, 3272,
 ]
 chain.forEach((i, k) => assign([i], 'chain.' + k, '两只 9 齿链轮之间沿节距循环，示意', 'fixed', 'drive'))
-assign([720, 721, 722, 741, 742, 1543], 'crossbar', '横向连锁杆与两端销，沿 Z 滑移', 'core.shutter')
+assign([2937, 2938, 2939], 'side.interlock', '连接板下端销及紧固件随闭锁轴转动', 'side.interlock')
+assign([3325, 3324], 'lockFork', '前叉与螺母绕连接板下端销摆动', 'side.interlock')
+assign([3323], 'lockSleeve', '闭锁拉杆套筒沿两端销心连线滑移示意', 'side.interlock')
+assign([720], 'lockRear', '后叉随横向连锁杆移动并绕右端销摆动', 'side.interlock')
+assign([721, 722, 741, 742, 1543], 'crossbar', '横向连锁杆与两端销，沿 Z 滑移', 'core.shutter')
 assign([1494, 1561], 'lowerLink', '两端孔距与双行程不相容，中段滑移示意', 'core.shutter', 'slidingTie')
 assign([1495, 1562, 739, 740, 747, 748], 'lowerLink', '下拉杆、销与止退件，跟随拐臂输入孔', 'core.shutter')
 assign([1676, 1678], 'rocker', '绕柜侧转轴 2432/2434', 'core.shutter')
