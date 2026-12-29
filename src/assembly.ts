@@ -206,15 +206,15 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
   const rearPin = new Vector3(0.2639, 0.473654, 0.179998)
   const lockFork = makePivot(sideInterlock, forkPin.toArray())
   const lockRear = makePivot(crossbar, rearPin.toArray())
-  const lockSleeve = makePivot(group, forkPin.clone().lerp(rearPin, 0.5).toArray())
+  // V2 node 3323 is a 115 mm sleeve starting 64.4 mm from the front pin.
   const lockTieRest = rearPin.clone().sub(forkPin)
-  const lockShaft = new Mesh(
-    new BoxGeometry(0.022, 0.022, lockTieRest.length()),
-    new MeshPhysicalMaterial({ color: 0x4b5058, metalness: 0.82, roughness: 0.3 }),
-  )
-  lockSleeve.pivot.add(lockShaft)
+  const restLength = lockTieRest.length()
+  const sleeveLength = 0.115
+  const sleeveStart = 0.0644
+  const lockSleeve = makePivot(group, forkPin.clone().lerp(rearPin, sleeveStart / restLength).toArray())
   const tieAngle = Math.atan2(-lockTieRest.y, lockTieRest.z)
   lockSleeve.holder.rotation.x = -tieAngle
+  lockSleeve.holder.position.applyQuaternion(lockSleeve.holder.quaternion)
   const pinOffset = forkPin.clone().sub(interlockPivot.position)
   const xAxis = new Vector3(1, 0, 0)
 
@@ -226,12 +226,11 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
     const angle = Math.atan2(-tie.y, tie.z)
     lockFork.pivot.rotation.x = angle - tieAngle - turn
     lockRear.pivot.rotation.x = angle - tieAngle
-    // Share the ~20 mm change in pin spacing between the two threaded ends.
-    lockSleeve.pivot.position.copy(front).lerp(rear, 0.5)
+    // Keep both fork ends rigid. Illustrate the travel mismatch along the sleeve axis.
+    const length = tie.length()
+    lockSleeve.pivot.position.copy(front).lerp(rear, sleeveStart / length)
     lockSleeve.pivot.rotation.x = angle
-    // Empty-cabinet travel moves only the crossbar. Extend the schematic sleeve
-    // past the thread overlap without rotating the stationary lock shaft.
-    lockSleeve.pivot.scale.z = tie.length() / lockTieRest.length
+    lockSleeve.pivot.scale.z = 1 + (length - restLength) / sleeveLength
   }
 
   const rocker = makePivot(group, rockerAxis)
@@ -565,7 +564,7 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
             crank: stateOrDoor.crank ?? 0,
             latchLeft: stateOrDoor.latchLeft ?? 0,
             latchRight: stateOrDoor.latchRight ?? 0,
-            interlock: stateOrDoor.interlock ?? 0,
+            interlock: stateOrDoor.core ?? 0,
             closeStroke: stateOrDoor.closeStroke ?? 0,
             breaker: stateOrDoor.breaker ?? 0,
             trip: stateOrDoor.trip ?? 0,

@@ -43,7 +43,6 @@ export function mountMechanisms({
   const needsGroundTool = () => motion.service.groundTool !== 1
   const latchLeftBtn = el('latch-left') as HTMLButtonElement
   const latchRightBtn = el('latch-right') as HTMLButtonElement
-  const interlockBtn = el('side-interlock') as HTMLButtonElement
   const breakerBtn = el('side-breaker') as HTMLButtonElement
   const tripBtn = el('side-trip') as HTMLButtonElement
   const groundBtn = el('ground-btn') as HTMLButtonElement
@@ -191,13 +190,13 @@ export function mountMechanisms({
       handle.textContent = motion.latchLeftTarget ? '压下' : '抬起'
     }
     el('side-interlock-value').textContent =
-      motion.interlock === 1 ? '运行闭锁' : motion.interlock ? '动作中' : '隔离解锁'
+      motion.interlock === 1 ? '运行闭锁' : motion.interlock ? '行程中' : '隔离解锁'
     el('panel-door').textContent = motion.target ? '关闭前门' : '打开前门'
     el('external-reason').textContent = preview('door', doorGoal(motion, 'door'))
     button('panel-door').disabled = motion.moving
     el('requirements').textContent = [
       [motion.core === 1 && motion.coreTarget === 1 && !outside, '小车到工作位'],
-      [motion.interlock === 1 && motion.interlockTarget === 1, '运行联锁到位'],
+      [motion.interlock === 1 && motion.coreTarget === 1, '运行联锁到位'],
       [service.breakerTool === 1, '已安装断路器手柄'],
     ]
       .map(([ok, label]) => (ok ? '✓ ' : '○ ') + label)

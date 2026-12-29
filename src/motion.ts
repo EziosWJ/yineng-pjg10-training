@@ -25,7 +25,6 @@ export type Axis =
   | 'latchRight'
   | 'ground'
   | 'core'
-  | 'interlock'
   | 'breaker'
   | 'trip'
 export type Command = readonly [Axis, 0 | 1] | readonly ['core', 0.5]
@@ -95,8 +94,6 @@ export class Motion {
         return this.target === to || this.toggle()
       case 'ground':
         return this.setGround(to)
-      case 'interlock':
-        return this.setInterlock(to)
       case 'breaker':
         return to && this.service.breakerTool ? this.manualClose() : this.setBreaker(to)
       case 'core':
@@ -195,19 +192,17 @@ export class Motion {
       // Free observation exposes each lock independently. Mechanical engagement is
       // resolved during the stroke, so a misaligned notch leaves a reversible
       // partial position instead of rejecting the input up front.
-      const mechanicalStop = (axis === 'topRod' && (a.topKnob < 1 || this.goals.topKnob < 1)) ||
-        (axis === 'lowerRod' && (this.interlock > 0 || this.interlockTarget > 0))
       if (a[axis] !== this.goals[axis] && to === this.goals[axis] && axis === 'topKnob')
         return this.block('请等待当前锁件到位')
       if (axis === 'topRod' && (a.topKnob !== 1 || this.goals.topKnob !== 1))
         this.blockedReason = '顶部旋钮缺口未对准，闭锁杆只能转到受阻位置'
-      if (axis === 'lowerRod' && (this.interlock || this.interlockTarget))
+      if (axis === 'lowerRod' && (this.interlock || this.coreTarget))
         this.blockedReason = '右侧下盘缺口未对准，下部闭锁杆只能转到受阻位置'
     } else if (axis === 'groundTool' || axis === 'breakerTool') {
       if (!this.toolIdle(axis)) return this.block('请等待手柄和操作轴停稳')
     } else {
       if (!this.stable) return this.block('请等待机构停稳')
-      if (this.door !== 1 || this.core || this.breaker || this.interlock)
+      if (this.door !== 1 || this.core || this.breaker)
         return this.block('需开门、隔离、解锁并分闸')
       if (a.outside && axis !== 'outside') return this.block('请先将小车推回隔离端')
       if (axis === 'rack' && (a.legs || a.screw)) return this.block('请先折叠并固定支腿')
@@ -262,8 +257,9 @@ export class Motion {
   get latchRightTarget() {
     return this.latchLeftTarget
   }
-  get interlock() { return this.core }
-  get interlockTarget() { return this.coreTarget }
+  get interlock() {
+    return this.core
+  }
   closeStroke = 0
   private closing = false
   private stopping = false
@@ -302,7 +298,6 @@ export class Motion {
       keys.some((k) => this.service[k] !== this.goals[k]) ||
       this.target !== this.door ||
       this.latchLeftTarget !== this.latchLeft ||
-      this.interlockTarget !== this.interlock ||
       this.pressing.size > 0 ||
       this.press !== Number(this.heldButton === 'upper') ||
       this.pressMiddle !== Number(this.heldButton === 'middle') ||
@@ -397,9 +392,6 @@ export class Motion {
       if (this.core > 0 || this.coreTarget > 0) {
         return this.block('闭锁生效：真空本体未隔离，请先退回隔离位')
       }
-      if (this.interlock > 0 || this.interlockTarget > 0) {
-        return this.block('闭锁生效：右侧门联锁处于运行闭锁位，请先切至隔离解锁位')
-      }
       if (!this.doorUnlocked || this.latchLeft < 1 || this.latchLeftTarget !== 1) {
         return this.block('闭锁生效：请先解下锁、顶部锁，再抬起左右门手把')
       }
@@ -408,40 +400,17 @@ export class Motion {
     return this.clearBlock()
   }
 
-  setInterlock(value: number) {
-    const v = Math.min(1, Math.max(0, value))
-    if (v > 0) {
-      if (this.door > 0 || this.target > 0) {
-        return this.block('闭锁生效：前门未关闭，禁止切入右侧运行联锁')
-      }
-      if (!this.rodHome('lowerRod')) return this.block('请先复位下部闭锁杆')
-      if (this.ground < 1 || this.groundTarget < 1) {
-        return this.block('闭锁生效：接地刀闸尚未分闸，禁止切入运行联锁位')
-      }
-    } else if (this.breaker > 0 || this.breakerTarget > 0) {
-      return this.block('闭锁生效：断路器处于合闸位，请先分闸或拨动停止手柄')
-    }
-    return this.setCore(v)
-  }
-
-  toggleInterlock() {
-    return this.setInterlock(this.interlockTarget > 0.5 ? 0 : 1)
-  }
-
   setBreaker(value: number) {
     const v = Math.min(1, Math.max(0, value))
-    if (
-      v > 0 &&
-      (this.interlock < 1 || this.interlockTarget < 1 || this.service.outside || this.goals.outside)
-    ) {
-      return this.block('闭锁生效：垂直联锁销未落槽，请先将下联锁盘切至运行位')
-    }
     if (v > 0 && this.core !== this.coreTarget) {
       return this.block('闭锁生效：本体正在移动，请等待本体停稳后再合闸')
     }
     if (v > 0 && this.core !== 1) {
       return this.block('闭锁生效：本体未到插入端点，禁止合闸')
     }
+    if (v && (this.door || this.target || this.service.outside || this.goals.outside))
+      return this.block('闭锁生效：请先将小车推回柜内并关闭前门')
+    if (v && !this.rodHome('lowerRod')) return this.block('请先复位下部闭锁杆')
     if (v && (this.stopping || this.tripHeld || this.trip)) return this.block('请等待停止拨杆复位')
     if (!v) this.closing = false
     this.breakerTarget = v
@@ -502,9 +471,6 @@ export class Motion {
       if (this.emptyTravel) return this.block('请先将空柜推进机构摇回原位，再合接地刀闸')
       if (this.core > 0 || this.coreTarget > 0) {
         return this.block('闭锁生效：真空本体未退回隔离位，禁止合接地刀闸')
-      }
-      if (this.interlock > 0 || this.interlockTarget > 0) {
-        return this.block('闭锁生效：右侧联锁处于运行位，禁止合接地刀闸')
       }
     }
     this.groundTarget = v
@@ -580,9 +546,11 @@ export class Motion {
   }
 
   private rodStroke(axis: 'lowerRod' | 'topRod', value: number) {
+    // The stop limits insertion, not a rod already seated during open-door travel.
+    if (axis === 'lowerRod' && value <= this.service[axis]) return value
     const obstructed = axis === 'topRod'
       ? this.service.topKnob < 1 || this.goals.topKnob < 1
-      : this.interlock > 0 || this.interlockTarget > 0
+      : this.interlock > 0 || this.coreTarget > 0
     return obstructed ? Math.min(value, 0.45) : value
   }
 
@@ -671,7 +639,7 @@ export class Motion {
         this.goals[key] = requested
         this.blockedReason = key === 'topRod'
           ? '顶部闭锁杆挡住了：请将顶部旋钮缺口对准后继续，或反向退回'
-          : '下部闭锁杆挡住了：请将右侧下盘缺口对准后继续，或反向退回'
+          : '下部闭锁杆挡住了：请将小车退至隔离位后继续，或反向退回'
       }
     }
     if (this.cartReconnecting) {

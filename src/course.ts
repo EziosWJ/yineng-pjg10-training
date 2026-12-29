@@ -30,6 +30,7 @@ const topLock: Shot = [152, 1178, 554, 1, 0.35, 0.2, 0.38]
 const whole: Shot = [0, 640, 290, 0.48, 0.24, 1, 3.35]
 const right: Shot = [220, 650, 260, 1, 0.18, 0.3, 3.1]
 const door: Shot = [-120, 710, 795, 0.62, 0.36, 1, 2.85]
+const lockTie: Shot = [245, 550, 225, 1, 0.24, 0.28, 1.2]
 const disc: Shot = [360, 588, 368, 1, 0.12, 0.14, 0.82]
 const earth: Shot = [350, 456, 502, 1, 0.1, 0.28, 0.63]
 const side: Shot = [380, 590, 465, 1, 0.12, 0.28, 1.52]
@@ -69,8 +70,8 @@ export const freeStages: { group: string; label: string; axes: Axis[]; focus?: '
   { group: '检修', label: '检修架已放下', axes: supported },
   { group: '检修', label: '小车可抽出', axes: released },
   { group: '检修', label: '小车已抽出', axes: ['ground', ...released, 'outside'] },
-  { group: '运行', label: '工作位待合闸', axes: ['ground', 'core', 'interlock'] },
-  { group: '运行', label: '断路器已合闸', axes: ['ground', 'core', 'interlock', 'breaker'] },
+  { group: '运行', label: '工作位待合闸', axes: ['ground', 'core'] },
+  { group: '运行', label: '断路器已合闸', axes: ['ground', 'core', 'breaker'] },
   { group: '低压', label: '低压未上电', axes: ['ground', 'core', 'topKnob'], focus: 'knob' },
   { group: '低压', label: '低压已上电', axes: ['ground', 'core'], focus: 'knob' },
 ]
@@ -96,7 +97,7 @@ export const course: Chapter[] = [
   chapter(
     '01',
     '开门',
-    ['ground', 'core', 'interlock'],
+    ['ground', 'core'],
     'FB-0003',
     '旋钮转角及闭锁杆行程示意',
     [
@@ -109,8 +110,8 @@ export const course: Chapter[] = [
           ghost([0, 697, 179, 1, 0.24, 0.46, 1.85], 'wheels core.shutter'),
         ],
       ),
-      step('01.2', '将右侧缺口转向上方', '转动机盖右侧下盘，让缺口朝上，对准下部闭锁杆。', [
-        cue(disc, 'side.interlock side.pin side.rod', ['interlock', 0]),
+      step('01.2', '确认下盘缺口位置', '小车退出时闭锁轴随动，确认下盘缺口已对准下部闭锁杆。', [
+        cue(disc, 'side.interlock side.pin side.rod'),
       ]),
       step(
         '01.3',
@@ -201,17 +202,17 @@ export const course: Chapter[] = [
     step(
       '04.3',
       '看推进',
-      '继续逆时针摇进，直到小车插入插口。后挡板升起，底部滑板同步向后移动。拉杆中段滑移为示意。',
-      [inside([0, 678, 140, 1, 0.1, -0.23, 1.78], 'rail.right wheels core.shutter drive', ['core', 1])],
+      '继续逆时针摇进，直到小车插入插口。后挡板升起，横杆带动下部拉杆和拐臂，闭锁轴与下盘同步转动。套筒伸缩为示意。',
+      [inside(lockTie, 'rail.right wheels core.shutter drive side.interlock', ['core', 1])],
     ),
     step('04.4', '工作位近看', '隔板升起，露出上排静触头。', [
       isolate('upperContacts', [0, 939, -127, 0.63, 0.3, 1, 0.98], 'conductors core.shutter'),
     ]),
-    step('04.5', '顺时针摇出', '顺时针转动摇把，小车退出插口，退回柜内隔离位，仍停留在固定轨上。', [
-      ghost([0, 600, 232, 1, 0.19, 0.31, 2.17], 'crank core.shutter wheels', ['core', 0]),
+    step('04.5', '顺时针摇出', '顺时针转动摇把，小车沿固定轨退至隔离位，拉杆、闭锁轴和下盘沿原路复位。', [
+      inside(lockTie, 'crank core.shutter wheels side.interlock', ['core', 0]),
     ]),
   ]),
-  withEffect('primary', '04A', '合闸后的电流方向', ['ground', 'core', 'interlock'], 'FB-0010', '单向流动示意', [
+  withEffect('primary', '04A', '合闸后的电流方向', ['ground', 'core'], 'FB-0010', '单向流动示意', [
     step('04A.1', '断路器合闸', '接地开关已分闸，小车在工作位。合闸到位后观察三相回路。', [
       inside(circuit, 'upperContacts', ['breakerTool', 1]),
       inside(circuit, 'upperContacts', ['breaker', 1]),
@@ -271,11 +272,11 @@ export const course: Chapter[] = [
       step(
         '05.1',
         '插入并解锁',
-        '将右侧闭锁杆转出缺口，逆时针摇入小车。下盘缺口转向下方，观察上方球头与缺口的配合。',
+        '将右侧闭锁杆转出缺口，逆时针摇入小车。下盘随小车转至运行位，观察上方球头与缺口的配合。',
         [
           ghost(disc, 'side.rod side.interlock', ['lowerRod', 0]),
           inside([0, 678, 140, 1, 0.1, -0.23, 1.78], 'crank core.shutter drive', ['core', 1]),
-          ghost(side, 'side.interlock side.pin side.breaker', ['interlock', 1]),
+          ghost(side, 'side.interlock side.pin side.breaker'),
           cue(upper, 'side.breaker side.handle'),
         ],
       ),
@@ -294,7 +295,7 @@ export const course: Chapter[] = [
         cue(right, 'side.handle side.breaker'),
       ]),
     ],
-    ['ground', 'core', 'interlock'],
+    ['ground', 'core'],
   ),
   withEffect('service', '06', '检修导轨展开与收回', open, '824732 / edb8d5', '固定与收纳示意', [
     step('06.1', '找到托架', '蓝色面板前的框架可向外翻放。', [

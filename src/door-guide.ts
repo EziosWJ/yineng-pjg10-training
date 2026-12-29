@@ -11,13 +11,6 @@ export interface DoorStep extends DoorGoal {
 const front: Shot = [0, 620, 460, 0, 0.05, 1, 2.65]
 export const doorSteps: DoorStep[] = [
   {
-    axis: 'interlock',
-    value: 0,
-    label: '将右侧门联锁转至隔离位',
-    parts: ['side.interlock'],
-    shot: [353, 580, 431, 1, 0.25, 0.4, 0.72],
-  },
-  {
     axis: 'lowerRod',
     value: 1,
     label: '点击下部闭锁杆',

@@ -1,6 +1,6 @@
 import { type Motion, type ButtonId, type Accessory, type doorLocks } from '../../motion.ts'
 
-type DoorAxis = 'door' | 'latchLeft' | 'latchRight' | 'interlock' | (typeof doorLocks)[number]
+type DoorAxis = 'door' | 'latchLeft' | 'latchRight' | (typeof doorLocks)[number]
 export type DoorGoal = { axis: DoorAxis; value: 0 | 1 }
 
 // Manual operation has tool and hold requirements that a preset cannot express.
@@ -52,9 +52,7 @@ export function doorGoal(m: Motion, axis: DoorAxis): DoorGoal {
       ? m.target
       : axis === 'latchLeft' || axis === 'latchRight'
         ? m.latchLeftTarget
-        : axis === 'interlock'
-          ? m.interlockTarget
-          : m.service[axis]
+        : m.service[axis]
   return { axis, value: target ? 0 : 1 }
 }
 

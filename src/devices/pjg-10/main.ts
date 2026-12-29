@@ -522,6 +522,9 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
     if (which === 'side') {
       display('solid')
       focus(v(0.35, 0.62, 0.42), v(1, 0.12, 0.35), 0.85, 'focus')
+    } else if (which === 'lockTie') {
+      display('hidden')
+      focus(v(0.28, 0.529, 0.24), v(1, 0.24, 0.28), 0.93, 'focus')
     } else if (which === 'ground') {
       display('hidden')
       focus(v(0.05, 0.54, -0.1), v(0.9, 0.35, 0.65), 1.35, 'focus')
