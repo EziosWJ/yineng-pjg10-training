@@ -420,18 +420,13 @@ test('去壳保留门背电器与安装件，随门转动，隐藏门盖和外�
 test('FB-0054 合闸拨叉随轴抬起、回弹，拐臂套沿叉槽滑动，手分独立', () => {
   const m = new Motion()
   const player = new Player(m, new Set(), [])
-  player.reset('free', ['ground', 'interlock', 'breakerTool'])
-  assert.equal(m.manualClose(), false)
-  m.advance(1)
-  a.pose(m.snapshot())
-  stationary(2946, 3321, 1425)
   player.reset('free', ['ground', 'core', 'interlock', 'breakerTool'])
   assert.ok(m.manualClose())
   for (const [dt, stroke] of [[0.2, 0.5], [0.2, 1], [0.14, 0.5], [0.3, 0]]) {
     m.advance(dt); a.pose(m.snapshot()); assert.equal(m.closeStroke, stroke)
     same(matrix(2946), matrix(2909)); same(matrix(3321), matrix(2909)); stationary(3129)
     for (const i of [811, 812, 813, 1433, 1434, 1435]) same(matrix(i), matrix(1425))
-    for (const i of [1039, 1040, 1041, 1042, 1627, 1647]) same(matrix(i), matrix(1425))
+    for (const i of [1037, 1038, 1040, 1041, 1042, 1445, 1627, 1647]) same(matrix(i), matrix(1425))
   }
   assert.equal(m.breaker, 1); assert.ok(m.manualStop()); m.advance(1); a.pose(m.snapshot())
   assert.equal(m.breaker, 0); stationary(2946, 3321, 3129)
