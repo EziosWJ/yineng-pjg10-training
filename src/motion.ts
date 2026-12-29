@@ -531,35 +531,20 @@ export class Motion {
   }
 
   get driveBlock() {
-    if (this.breakerTarget || this.breaker) return '断路器未完全分闸，请在分闸完成后再移动本体'
-    if (this.emptyCabinet) {
-      if (this.interlock || this.interlockTarget) return '请先解除右侧运行联锁'
-    } else if (!this.openDrive) {
-      if (this.service.outside || this.goals.outside || this.service.rack || this.goals.rack)
-        return '摇把未接合，请先推回小车并收轨'
-      if (this.door || this.target || this.latchLeft || this.latchLeftTarget)
-        return '摇把未接合，请关门并压下两侧手把'
-      if (!this.rodHome('lowerRod')) return '推进受限，请复位下部闭锁杆'
-      if (!this.rodHome('topRod')) return '推进受限，请复位顶部闭锁杆'
-    }
     if (this.ground !== 1 || this.groundTarget !== 1)
       return this.ground !== this.groundTarget
         ? '请等待接地刀闸动作完成'
         : this.ground
           ? '接地刀闸未完全分闸，请先分闸'
           : '接地刀闸已合闸，请先分闸'
-    if (this.emptyCabinet && !this.stable) return '请等待机构停稳'
     return ''
   }
 
   setCore(value: number) {
-    // Chapter commands and presets always use the normal mechanical sequence.
-    if (this.openDrive) return this.block('教学操作需先关门并复位闭锁杆')
     return this.moveCore(value)
   }
 
   private moveCore(value: number) {
-    if (this.emptyCabinet) return this.block('小车已抽出，只能演示空柜推进机构')
     const reason = this.driveBlock
     if (reason) return this.block(reason)
     this.coreTarget = Math.min(1, Math.max(0, value))
@@ -578,10 +563,6 @@ export class Motion {
       const next = this.emptyTravel + increment
       this.crank = this.emptyTravel = next < 1e-12 ? 0 : next > 1 - 1e-12 ? 1 : next
       return this.clearBlock()
-    }
-    if (this.door === 1 && this.driveBlock && this.stable) {
-      this.crank = Math.min(1, Math.max(0, this.crank + increment))
-      return this.block(this.driveBlock)
     }
     if (this.core !== this.coreTarget) return this.block('请等待小车停稳')
     // A whole number of turns can leave floating-point residue at the stop.
