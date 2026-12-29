@@ -439,7 +439,7 @@ export async function loadAssembly(response?: Response, plates?: Texture, realis
 
   const seat = pieces.find((p) => p.item.keypad)!
   const keys = keypadMesh(seat.bounds)
-  const devices = electrical()
+  const devices = electrical(logo)
   for (const mesh of [keys, devices.hmi]) {
     door.add(mesh)
     allMaterials.push(mesh.material)

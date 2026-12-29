@@ -65,14 +65,14 @@ export const initialFreeAxes: Axis[] = ['topKnob']
 export const freeStages: { group: string; label: string; axes: Axis[]; focus?: 'knob' }[] = [
   { group: '基础', label: '初始状态', axes: initialFreeAxes },
   { group: '基础', label: '前门已解锁', axes: unlocked },
-  { group: '基础', label: '前门已打开', axes: open },
+  { group: '基础', label: '前门已打开', axes: doorOpen },
   { group: '检修', label: '检修架已放下', axes: supported },
   { group: '检修', label: '小车可抽出', axes: released },
   { group: '检修', label: '小车已抽出', axes: ['ground', ...released, 'outside'] },
   { group: '运行', label: '工作位待合闸', axes: ['ground', 'core', 'interlock'] },
   { group: '运行', label: '断路器已合闸', axes: ['ground', 'core', 'interlock', 'breaker'] },
-  { group: '低压', label: '低压未上电', axes: ['topKnob'], focus: 'knob' },
-  { group: '低压', label: '低压已上电', axes: [], focus: 'knob' },
+  { group: '低压', label: '低压未上电', axes: ['ground', 'core', 'topKnob'], focus: 'knob' },
+  { group: '低压', label: '低压已上电', axes: ['ground', 'core'], focus: 'knob' },
 ]
 
 function chapter(
@@ -231,7 +231,7 @@ export const course: Chapter[] = [
       cue(upper, 'side.breaker', ['breakerTool', 0]),
     ]),
   ]),
-  withEffect('secondary', '04B', '低压走线与上电', ['topKnob'], 'FB-0025 · 95d18c', '低压状态示意', [
+  withEffect('secondary', '04B', '低压走线与上电', ['ground', 'core', 'topKnob'], 'FB-0025 · 95d18c', '低压状态示意', [
     step('04B.1', '顶板接线', '沿顶板下方查看接线束，左后方还有一段沿壁向下。描亮仅表示走线。', [
       isolate('fixed frontHarness', [-162, 981, 114, -1, -0.66, 0.23, 1.38], 'roofHarness'),
     ]),
@@ -249,7 +249,7 @@ export const course: Chapter[] = [
       ...step(
         '04B.5',
         '上电与低压电流',
-        '拨片到位后，观察青蓝箭头从顶板向门侧和小车移动。方向为走线示意，未逐芯核实。',
+        '小车已在工作位。拨片到位后，观察绿色箭头从顶板向门侧和小车移动。方向为走线示意，未逐芯核实。',
         [
           { ...cue(knob, 'topKnob', ['topKnob', 0]), dwell: 1.2 },
           ghost([-165, 865, 410, -1, 0.58, 0.56, 1.58], 'frontHarness doorHarness cables'),

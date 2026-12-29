@@ -81,7 +81,7 @@ export const exercises: Partial<Record<string, Exercise>> = {
     hint: '沿红束看到门内下方。蓝束通向端子排。',
   },
   '04B.5': {
-    question: '模型中哪个部件控制低压上电显示？',
+    question: '闭门且小车已在工作位时，哪个部件控制低压上电显示？',
     choices: ['断路器长柄', '顶部闭锁杆', '顶部旋钮'],
     correct: 2,
     hint: '找机盖顶部带拨片的圆套。',

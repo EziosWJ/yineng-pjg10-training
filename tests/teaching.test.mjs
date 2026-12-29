@@ -483,8 +483,10 @@ test('LV02–03 查线、拨片到位与三相通流独立，暂停冻结，退�
   assert.equal(p.secondaryStatus, '')
 })
 
-test('LV06 默认上电，旋钮离位熄灭，复原及 04B 全景恢复流光', () => {
+test('LV06 初始及复原熄屏，工作位旋钮及 04B 全景控制流光', () => {
   const p = player()
+  assert.equal(p.secondaryVisible, false)
+  p.reset('free', ['ground', 'core'])
   assert.equal(p.secondaryVisible, true)
   assert.equal(p.motion.command(['topKnob', 1]), true)
   assert.equal(p.secondaryVisible, false)
@@ -510,5 +512,5 @@ test('LV06 默认上电，旋钮离位熄灭，复原及 04B 全景恢复流光'
   p.select(course.find((c) => c.id === '04A'))
   assert.equal(p.secondaryVisible, false)
   p.reset('free')
-  assert.equal(p.secondaryVisible, true)
+  assert.equal(p.secondaryVisible, false)
 })

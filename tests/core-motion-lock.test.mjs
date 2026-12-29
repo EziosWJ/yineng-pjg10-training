@@ -87,7 +87,7 @@ test('接地动作完成后摇进，松手停留，半程换滑杆，端点反�
   check(0)
 })
 
-test('闭锁杆、拔离、开关门与重新接合不会推动车体', () => {
+test('开门过程中禁止推进，门全开后允许手动摇进，回到隔离位才可关门', () => {
   const m = new Motion()
   m.setGround(1)
   m.advance(2)
@@ -98,9 +98,12 @@ test('闭锁杆、拔离、开关门与重新接合不会推动车体', () => {
     m.advance(2)
     assert.equal(m.crank, 0)
   }
-  m.turn(range / 2, range)
+  assert.ok(m.turn(range / 2, range))
   assert.equal(m.crank, 0.5)
-  assert.match(m.blockedReason, /未接合/)
+  assert.equal(m.core, 0.5)
+  assert.equal(m.toggle(), false)
+  assert.match(m.blockedReason, /隔离位/)
+  assert.ok(m.turn(-range / 2, range))
   for (const k of ['door', 'latchRight', 'latchLeft', 'topRod', 'topKnob', 'lowerRod']) {
     assert.ok(m.command([k, 0]))
     m.advance(2)

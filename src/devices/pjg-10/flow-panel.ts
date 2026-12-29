@@ -2,6 +2,7 @@ import type { Camera } from 'three'
 import type { loadAssembly, Mode } from '../../assembly'
 import type { Player } from '../../player'
 import { booleanPreference, savePreference } from '../../preferences'
+import { mountSafety } from './safety'
 import { createFlow } from '../../current'
 
 const el = (id: string) => document.getElementById(id)!
@@ -16,6 +17,7 @@ export function mountFlow(
   display: (next: Mode) => void,
 ) {
   const motion = player.motion
+  const safety = mountSafety(motion)
   let autoGhost = false
   const updateFlow = createFlow(el('low-flow') as HTMLCanvasElement, camera, assembly.secondaryRoutes)
   const flowToggle = button('flow-toggle'),
@@ -106,6 +108,7 @@ export function mountFlow(
     feedback.classList.toggle('active', active && !frozen)
   }
   function observe() {
+    safety.sync(player.active)
     const paths = visiblePaths()
     const { hv, lv } = paths
     if (flowToggle.dataset.power !== motion.secondaryPower) {
@@ -142,6 +145,7 @@ export function mountFlow(
       options.setAttribute('aria-expanded', String(!flowPanel.hidden))
     },
     reset() {
+      safety.reset()
       setFlowPaused(false)
       previousHigh = previousLow = false
       replay = true

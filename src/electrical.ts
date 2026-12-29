@@ -32,7 +32,7 @@ function print(
 }
 
 // Display training measurements without reference readings.
-function touchPanel(closed: boolean) {
+function touchPanel(closed: boolean, logo?: Texture) {
   return texture(1024, 576, (c) => {
     const cyan = '#55f5ee',
       lime = '#9cff63',
@@ -50,7 +50,8 @@ function touchPanel(closed: boolean) {
       c.roundRect(x, y, w, h, 14)
       c.stroke()
     }
-    print(c, 24, 36, '矿用高压真空配电装置', 32, cyan)
+    if (logo?.image) c.drawImage(logo.image, 20, 8, 56, 56)
+    print(c, 90, 36, '矿用高压真空配电装置', 32, cyan)
     print(c, 880, 36, '实训示意', 26, lime)
     panel(16, 78, 232, 416)
     c.lineWidth = 6
@@ -321,9 +322,56 @@ function equipment() {
   return new Mesh(mergeGeometries(planes), new MeshPhysicalMaterial({ map, roughness: 0.55 }))
 }
 
-export function electrical() {
-  const open = touchPanel(false),
-    closed = touchPanel(true)
+// Illustrative LED centres on the rear faces, in door-local millimetres.
+function powerIndicators() {
+  const centres = [
+    [166, 987, 636], // meter
+    [241, 866, 635],
+    [203, 866, 635],
+    [35, 555, 650], // supplies
+    [94, 564, 684],
+    [113, 456, 647],
+    [-122, 742, 669], // motor, gateway, modem
+    [103, 781, 689],
+    [48, 790, 689],
+    [-195, 965, 689], // boards and switch
+    [-117, 550, 647],
+    [-96, 425, 659],
+    [-129, 448, 672], // relays
+    [-78, 907, 683], // rear of HMI
+  ]
+  const map = texture(64, 64, (c) => {
+    const glow = c.createRadialGradient(32, 32, 0, 32, 32, 32)
+    glow.addColorStop(0, '#ddffe0')
+    glow.addColorStop(0.32, '#66ff88')
+    glow.addColorStop(0.43, '#16ff56')
+    glow.addColorStop(0.48, '#0bff5280')
+    glow.addColorStop(1, '#0bff5200')
+    c.fillStyle = glow
+    c.fillRect(0, 0, 64, 64)
+  })
+  const lights = new Mesh(
+    mergeGeometries(centres.map(([x, y, z]) => face(x, y, z, 21, 21))),
+    new MeshPhysicalMaterial({
+      map,
+      color: 0x000000,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      emissive: 0xffffff,
+      emissiveMap: map,
+      emissiveIntensity: 0,
+      envMapIntensity: 0,
+    }),
+  )
+  lights.name = 'doorPowerIndicators'
+  return lights
+}
+
+export function electrical(logo?: Texture) {
+  const lights = powerIndicators()
+  const open = touchPanel(false, logo),
+    closed = touchPanel(true, logo)
   const glass = {
     color: 0x0c141d,
     roughness: 0.28,
@@ -347,11 +395,13 @@ export function electrical() {
   return {
     meterCanvas: meter.material.emissiveMap?.image as HTMLCanvasElement | undefined,
     hmi,
-    interior: [meter, labels],
+    interior: [meter, labels, lights],
     update(powered: boolean, breaker: number) {
       hmi.material.emissiveMap = breaker === 1 ? closed : open
       hmi.material.emissiveIntensity = powered ? 1.3 : 0
       meter.material.emissiveIntensity = powered ? 1 : 0
+      lights.material.emissiveIntensity = powered ? 1.5 : 0
+      lights.material.opacity = powered ? 1 : 0
     },
   }
 }

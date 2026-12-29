@@ -26,7 +26,7 @@ test('逐个切换九个机构，所有可达端点保持联锁并能通过操�
   for (const [id, path] of paths) {
     const m = replay(path)
     const { topKnob, topRod, lowerRod } = m.service
-    assert.equal(m.secondaryPower, topKnob ? '未上电' : '已上电', id)
+    assert.equal(m.secondaryPower, m.core && !topKnob ? '已上电' : '未上电', id)
     if (topRod) assert.ok(topKnob, id)
     if (m.interlock) assert.ok(!lowerRod && m.ground, id)
     if (m.core) assert.ok(!lowerRod && !topRod && m.ground && !m.door, id)

@@ -345,7 +345,7 @@ export async function run(stage: (name: string, label: string) => Promise<void>)
     if (core !== lastCore) direction = core > lastCore ? '摇进' : '摇出'
     lastCore = core
     if (drive.hidden) return
-    const local = motion.door === 1
+    const local = motion.door === 1 && !!driveBlock
     emptyDrive.hidden = !emptyCabinet
     emptyDrive.disabled = !!driveBlock
     emptyDrive.value = String(Math.round(core * 100))

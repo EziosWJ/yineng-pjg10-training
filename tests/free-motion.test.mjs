@@ -135,6 +135,12 @@ test('F07 低压未上电和转动时拒绝电合电分，按钮仍回弹；上�
   }
   m.reset()
   m.pressButton('upper')
+  assert.match(m.blockedReason, /工作位/)
+  m.pressButton(null)
+  m.advance(2)
+  settle(m, 'ground')
+  settle(m, 'core')
+  m.pressButton('upper')
   assert.match(m.blockedReason, /闭锁/)
   assert.equal(m.breakerTarget, 0)
 })
@@ -251,19 +257,21 @@ test('接地手柄必须装到位，可反复操作，断路器手柄受联锁�
   assert.equal(m.operateGround(), false)
 })
 
-test('F07 下杆动作不切断低压示意，旋钮转动立即断开低压示意', () => {
+test('F07 隔离位不亮，工作位旋钮转动立即断开低压示意', () => {
   const player = free()
   const m = player.motion
-  assert.equal(player.secondaryVisible, true)
+  assert.equal(player.secondaryVisible, false)
   for (const target of [1, 0]) {
     assert.ok(m.command(['lowerRod', target]))
     for (const dt of [0, 0.3, 1]) {
       m.advance(dt)
-      assert.ok(player.secondaryVisible)
-      assert.ok(m.snapshot().secondaryPowered)
+      assert.equal(player.secondaryVisible, false)
+      assert.equal(m.snapshot().secondaryPowered, false)
     }
   }
-  settle(m, 'lowerRod')
+  settle(m, 'ground')
+  settle(m, 'core')
+  assert.ok(player.secondaryVisible)
   assert.ok(m.command(['topKnob', 1]))
   assert.equal(player.secondaryVisible, false)
   m.advance(1)

@@ -15,4 +15,4 @@
 
 以 src/door-guide.ts 的 doorSteps 为执行配置。数组顺序决定优先级，axis 和 value 定义到位条件，parts 对应模型零件，button 对应现有操作按钮，shot 沿用教学镜头格式（中心毫米坐标、观察方向、距离米）。改动时同步更新本页的操作说明。涉及机械约束时核对 src/motion.ts，避免提示无法执行的动作。
 
-在 second 下运行 npm test 和 node tests/door-guide-browser.mjs。核对默认四步、低压已上电时的旋钮步骤、取消、复位和完成反馈。
+在产品仓库根目录运行 npm test 和 node tests/door-guide-browser.mjs。核对默认四步、从低压已上电快照退至隔离位后的旋钮步骤、取消、复位和完成反馈。

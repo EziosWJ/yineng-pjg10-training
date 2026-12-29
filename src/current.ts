@@ -30,7 +30,7 @@ function primaryPaths() {
 
 type Route = { mesh: T.Mesh; reverse: boolean; firstPoint: number; stage: number }
 type Point = { x: number; y: number; d: number }
-const colors = ['#ffb020', '#00d9ff']
+const colors = ['#ffb020', '#35ed79']
 
 export function createFlow(canvas: HTMLCanvasElement, camera: T.Camera, routes: Route[]) {
   const ctx = canvas.getContext('2d')!

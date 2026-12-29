@@ -950,7 +950,7 @@ body.native-mobile #full {
 .flow-columns span:last-child { text-align:center; }
 .circuit { position:relative; cursor:pointer; }
 .circuit.high { --line:#ffb42a; }
-.circuit.low { --line:#32d7fc; }
+.circuit.low { --line:#35ed79; }
 .circuit::before {
   content:'';
   position:absolute;
@@ -1448,4 +1448,73 @@ header .brand {
 @media (min-width: 1101px) and (max-width: 1250px) and (min-height: 716px) {
   #quick, nav.surface { bottom: 36px; }
   .instructions, #caption { bottom: 6px; }
+}
+
+/* The warning is independent of the current overlay, guides and transient hints. */
+#safety-warning {
+  --warning-bg: #302313;
+  --warning-accent: #ffbd48;
+  position: absolute;
+  z-index: 13;
+  pointer-events: none;
+  top: 16px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  transform: translate(-50%, 0);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: white;
+  line-height: 1.45;
+  background: var(--warning-bg);
+  border: 1px solid color-mix(in srgb, var(--warning-accent) 72%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 3px 16px #0006;
+  padding: 11px 19px 11px 15px;
+}
+#safety-warning.danger { --warning-bg: #36171b; --warning-accent: #ff7771; }
+#safety-warning b {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--warning-accent);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+#safety-warning svg { width: 25px; height: 25px; }
+#safety-warning div { border-left: 1px solid #ffffff40; padding-left: 16px; font-size: 17px; }
+#safety-warning small { display: block; color: #ede9e3; font-size: 13px; margin-top: 2px; }
+#safety-warning[aria-hidden=true] { visibility: hidden; opacity: 0; transform: translate(-50%, -8px); }
+#safety-warning[aria-hidden=false] ~ #guide-toast { top: 98px; }
+#safety-warning[aria-hidden=false] ~ .tools .state { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #safety-warning { transition: opacity .2s, transform .2s, visibility .2s; }
+  #safety-warning[aria-hidden=false] svg { animation: risk-pulse .42s ease-in-out 2; }
+  @keyframes risk-pulse { 50% { opacity: .35; } }
+}
+@media (max-width: 1100px), (max-height: 640px) {
+  #safety-warning { top: 6px; padding: 5px 9px; gap: 7px; }
+  #safety-warning div { padding-left: 8px; font-size: 13px; }
+  #safety-warning small { font-size: 11px; margin-top: 0; }
+  #safety-warning b { font-size: 14px; gap: 4px; }
+  #safety-warning svg { width: 18px; height: 18px; }
+  #safety-warning[aria-hidden=false] ~ #guide-toast { top: 64px; }
+}
+@media (min-width: 740px) and (max-width: 1160px) {
+  main:has(#drive:not([hidden])) #safety-warning { left: 44%; }
+}
+@media (max-width: 739px) {
+  #safety-warning[aria-hidden=false] ~ .tools #drive { top: 62px; }
+}
+@media (max-width: 739px) and (max-height: 540px) {
+  #safety-warning[aria-hidden=false] ~ .tools #inset { height: clamp(65px, 100dvh - 300px, 30vh); }
+}
+@media (max-width: 1100px), (max-height: 640px) {
+  #safety-warning[aria-hidden=false] ~ .tools :is(#flow-panel, #mech-panel) { top: 62px; max-height: calc(100% - 132px); }
+}
+@media (max-width: 600px) and (min-height: 541px) {
+  #safety-warning[aria-hidden=false] ~ .tools #back { top: 64px; }
+  #safety-warning[aria-hidden=false] ~ .tools :is(#flow-panel, #mech-panel) { top: 110px; max-height: calc(100% - 246px); }
+  #safety-warning[aria-hidden=false] ~ .tools #axis { visibility: hidden; }
 }

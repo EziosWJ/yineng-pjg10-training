@@ -64,6 +64,9 @@ export class Motion {
   get secondaryPower() {
     const position = this.service.topKnob
     if (position !== this.goals.topKnob) return '转动中'
+    if (this.core !== 1 || this.coreTarget !== 1) return '未上电'
+    // Open-door power is a simulated indication, never a release of the closing interlock.
+    if (this.openDrive) return '已上电'
     return position === 0 && !this.door && !this.target && !this.latchLeft && !this.latchLeftTarget
       ? '已上电'
       : '未上电'
@@ -322,7 +325,11 @@ export class Motion {
       this.blockedReason = '复位按钮仅示意按压与回弹'
     } else if (this.secondaryPower !== '已上电') {
       this.blockedReason =
-        this.secondaryPower === '转动中' ? '请等待低压旋钮停稳' : '低压未上电，请将顶部旋钮转至上电位'
+        this.secondaryPower === '转动中'
+          ? '请等待低压旋钮停稳'
+          : this.core !== 1 || this.coreTarget !== 1
+            ? '低压未上电，小车未在工作位停稳'
+            : '低压未上电，请将顶部旋钮转至上电位'
     } else {
       this.setBreaker(which === 'upper' ? 1 : 0)
     }
@@ -368,6 +375,7 @@ export class Motion {
       )
     )
       return this.block('请先推回小车并收轨')
+    if (this.door && (this.core || this.coreTarget)) return this.block('请先将小车退回隔离位，再关闭前门')
     const next = 1 - this.target
     if (next === 1) {
       if (this.core > 0 || this.coreTarget > 0) {
@@ -454,7 +462,7 @@ export class Motion {
       if (!this.operateGround(value)) return false
       this.ground = this.groundTarget
     } else {
-      if (!this.setCore(value)) return false
+      if (!this.moveCore(value)) return false
       this.core = this.crank = this.coreTarget
     }
     return true
@@ -500,11 +508,25 @@ export class Motion {
     return this.emptyCabinet ? this.emptyTravel : this.core
   }
 
+  get openDrive() {
+    return (
+      this.door === 1 &&
+      this.target === 1 &&
+      this.doorUnlocked &&
+      this.latchLeft === 1 &&
+      this.latchLeftTarget === 1 &&
+      !this.service.outside &&
+      !this.goals.outside &&
+      !this.service.rack &&
+      !this.goals.rack
+    )
+  }
+
   get driveBlock() {
     if (this.breakerTarget || this.breaker) return '断路器未完全分闸，请在分闸完成后再移动本体'
     if (this.emptyCabinet) {
       if (this.interlock || this.interlockTarget) return '请先解除右侧运行联锁'
-    } else {
+    } else if (!this.openDrive) {
       if (this.service.outside || this.goals.outside || this.service.rack || this.goals.rack)
         return '摇把未接合，请先推回小车并收轨'
       if (this.door || this.target || this.latchLeft || this.latchLeftTarget)
@@ -523,6 +545,12 @@ export class Motion {
   }
 
   setCore(value: number) {
+    // Chapter commands and presets always use the normal mechanical sequence.
+    if (this.openDrive) return this.block('教学操作需先关门并复位闭锁杆')
+    return this.moveCore(value)
+  }
+
+  private moveCore(value: number) {
     if (this.emptyCabinet) return this.block('小车已抽出，只能演示空柜推进机构')
     const reason = this.driveBlock
     if (reason) return this.block(reason)
@@ -531,7 +559,7 @@ export class Motion {
   }
 
   toggleCore() {
-    return this.setCore(this.coreTarget > 0.5 ? 0 : 1)
+    return this.moveCore(this.coreTarget > 0.5 ? 0 : 1)
   }
 
   turn(delta: number, range: number) {
@@ -543,14 +571,14 @@ export class Motion {
       this.crank = this.emptyTravel = next < 1e-12 ? 0 : next > 1 - 1e-12 ? 1 : next
       return this.clearBlock()
     }
-    if (this.door === 1 && this.stable) {
+    if (this.door === 1 && this.driveBlock && this.stable) {
       this.crank = Math.min(1, Math.max(0, this.crank + increment))
       return this.block(this.driveBlock)
     }
     if (this.core !== this.coreTarget) return this.block('请等待小车停稳')
     // A whole number of turns can leave floating-point residue at the stop.
     const next = this.core + increment
-    if (!this.setCore(next < 1e-12 ? 0 : next > 1 - 1e-12 ? 1 : next)) return false
+    if (!this.moveCore(next < 1e-12 ? 0 : next > 1 - 1e-12 ? 1 : next)) return false
     this.core = this.crank = this.coreTarget
     return true
   }
@@ -640,7 +668,7 @@ export class Motion {
       this.freeReturn = automaticReconnect.some((stage) => stage.some((key) => this.service[key] > 0))
     }
     if (!this.service.boltL && !this.service.boltR) this.freeReturned = false
-    if (!this.door && !this.latchLeft) this.crank = this.core
+    if ((!this.door && !this.latchLeft) || (this.openDrive && !this.driveBlock)) this.crank = this.core
     return changed
   }
 

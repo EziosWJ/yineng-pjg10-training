@@ -144,7 +144,7 @@ test('加载失败可用同一装配包重试，隐藏再显示不改变门与�
   }
 })
 
-test('开门后下部摇把独立绕轴正反转，不能影响门、导轨或本体', () => {
+test('开门且地刀合闸时下部摇把独立绕轴正反转，不能影响门、导轨或本体', () => {
   reset()
   const m = new Motion()
   for (const axis of ['lowerRod', 'topKnob', 'topRod', 'latchLeft', 'latchRight', 'door']) {
@@ -532,8 +532,17 @@ test('显示窗和门内电度表跟随低压联锁，旋钮离位即熄灭，�
   const screens = ['touchPanel', 'energyMeter'].map((name) => app.door.getObjectByName(name))
   function check(powered) {
     app.pose(m.snapshot())
-    for (const screen of screens) assert.equal(screen.material.emissiveIntensity > 0, powered)
+    const lights = app.door.getObjectByName('doorPowerIndicators')
+    for (const screen of [...screens, lights]) assert.equal(screen.material.emissiveIntensity > 0, powered)
+    assert.equal(lights.material.opacity > 0, powered)
   }
+  check(false)
+  assert.ok(m.setGround(1))
+  m.advance(2)
+  assert.ok(m.setCore(1))
+  m.advance(0.9)
+  check(false)
+  m.advance(1)
   check(true)
   for (const [i, ray] of [
     new Raycaster(xyz(0, 0.967, 1), xyz(0, 0, -1)),
