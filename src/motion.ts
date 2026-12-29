@@ -262,8 +262,8 @@ export class Motion {
   get latchRightTarget() {
     return this.latchLeftTarget
   }
-  interlock = 0
-  interlockTarget = 0
+  get interlock() { return this.core }
+  get interlockTarget() { return this.coreTarget }
   closeStroke = 0
   private closing = false
   private stopping = false
@@ -421,8 +421,7 @@ export class Motion {
     } else if (this.breaker > 0 || this.breakerTarget > 0) {
       return this.block('闭锁生效：断路器处于合闸位，请先分闸或拨动停止手柄')
     }
-    this.interlockTarget = v
-    return this.clearBlock()
+    return this.setCore(v)
   }
 
   toggleInterlock() {
@@ -625,7 +624,6 @@ export class Motion {
     this.pressMiddle = press('middle', this.pressMiddle)
     this.pressLower = press('lower', this.pressLower)
     this.latchLeft = step(this.latchLeft, this.latchLeftTarget, 0.42)
-    this.interlock = step(this.interlock, this.interlockTarget, 0.55)
     // Only the time after the trigger point contributes to contact travel and spring return.
     const delay = this.closing ? (1 - this.closeStroke) * 0.4 : this.stopping ? (1 - this.trip) * 0.14 : 0
     const remaining = Math.max(0, seconds - delay)
@@ -730,7 +728,6 @@ export class Motion {
     this.cancelPresses()
     this.emptyTravel = this.crank = 0
     this.latchLeft = this.latchLeftTarget = 0
-    this.interlock = this.interlockTarget = 0
     this.closing = this.stopping = false
     this.closeStroke = 0
     this.breaker = this.breakerTarget = 0
